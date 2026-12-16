@@ -60,6 +60,7 @@ describe("Contenu de la page de connexion", () => {
 
     expect(screen.queryByText(/gouvernement|portail national/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/urbanassist|urbanplan/i)).not.toBeInTheDocument();
+    expect(screen.queryByAltText(/government|gouvernement/i)).not.toBeInTheDocument();
     expect(screen.getAllByText(/regchat/i).length).toBeGreaterThan(0);
   });
 

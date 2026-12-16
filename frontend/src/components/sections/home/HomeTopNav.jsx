@@ -36,7 +36,7 @@ const HomeTopNav = () => {
       <nav className="flex justify-between items-center max-w-7xl mx-auto px-8 h-20">
         <div className="text-xl font-black tracking-tighter text-primary cursor-pointer flex" onClick={()=>{navigate("/")}}>
           <img
-            alt="Government Seal"
+            alt=""
             className="w-8 h-8 rounded-sm object-cover"
             src={logo}
           />
