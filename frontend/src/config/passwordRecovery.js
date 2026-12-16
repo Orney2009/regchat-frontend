@@ -3,13 +3,15 @@
 // lien invalide alors que la session de récupération est toujours ouverte.
 const STORAGE_KEY = "regchat.auth.passwordRecovery";
 
-let status = window.sessionStorage.getItem(STORAGE_KEY) === "active" ? "active" : "idle";
+let recoveringUserId = window.sessionStorage.getItem(STORAGE_KEY);
+let status = recoveringUserId ? "active" : "idle";
 const listeners = new Set();
 
-const setStatus = (next) => {
+const setStatus = (next, userId = null) => {
   status = next;
-  if (next === "active") {
-    window.sessionStorage.setItem(STORAGE_KEY, next);
+  recoveringUserId = userId;
+  if (userId) {
+    window.sessionStorage.setItem(STORAGE_KEY, userId);
   } else {
     window.sessionStorage.removeItem(STORAGE_KEY);
   }
@@ -33,10 +35,14 @@ export const trackPasswordRecovery = (client, { linkInUrl }) => {
     setStatus("checking");
   }
 
-  client.auth.onAuthStateChange((event) => {
+  client.auth.onAuthStateChange((event, session) => {
     if (event === "PASSWORD_RECOVERY") {
-      setStatus("active");
+      setStatus("active", session.user.id);
     } else if (event === "USER_UPDATED" || event === "SIGNED_OUT") {
+      setStatus("idle");
+    } else if (recoveringUserId && session && session.user.id !== recoveringUserId) {
+      // Pas de remise à zéro sur tout SIGNED_IN : auth-js l'émet aussi en
+      // restaurant la session stockée, au rechargement de la page.
       setStatus("idle");
     }
   });

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   EXPIRED_RECOVERY_LINK_HASH,
@@ -8,6 +8,7 @@ import {
 import { chatInput, logIn, renderApp } from "../test/renderApp";
 
 const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
+const BOB = { email: "bob@exemple.bj", password: "motdepasse-bob" };
 
 const openRecoveryLink = (hash) => {
   window.history.replaceState(null, "", `/nouveau-mot-de-passe${hash}`);
@@ -149,6 +150,20 @@ describe("Nouveau mot de passe", () => {
     await renderApp("/nouveau-mot-de-passe");
 
     expect(await screen.findByLabelText("Nouveau mot de passe")).toBeInTheDocument();
+  });
+
+  it("ne laisse pas un autre compte, connecté ensuite, changer son mot de passe par ce biais", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE }, [BOB.email]: BOB } });
+    await openRecoveryLink(recoveryLinkHash(ALICE.email));
+    await screen.findByLabelText("Nouveau mot de passe");
+
+    // Même client que l'application : une connexion depuis un autre onglet
+    // arrive par le même événement SIGNED_IN.
+    const { supabase } = await import("../config/supabaseClient");
+    await act(() => supabase.auth.signInWithPassword(BOB));
+
+    expect(await screen.findByText(INVALID_LINK)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nouveau mot de passe")).not.toBeInTheDocument();
   });
 
   it("refuse une confirmation différente sans appeler Supabase", async () => {
