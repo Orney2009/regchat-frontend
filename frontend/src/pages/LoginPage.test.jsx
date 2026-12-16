@@ -73,3 +73,33 @@ describe("Contenu de la page de connexion", () => {
     expect(screen.queryByRole("link", { name: /mot de passe oublié/i })).not.toBeInTheDocument();
   });
 });
+
+describe("Accessibilité du formulaire", () => {
+  it("permet d'afficher puis de masquer le mot de passe avec un bouton nommé", async () => {
+    installFakeSupabase();
+    const user = await renderApp();
+    const password = await screen.findByLabelText("Mot de passe");
+
+    await user.click(screen.getByRole("button", { name: "Afficher le mot de passe" }));
+
+    expect(password).toHaveAttribute("type", "text");
+    const hide = screen.getByRole("button", { name: "Masquer le mot de passe" });
+    expect(hide).toHaveAttribute("aria-pressed", "true");
+
+    await user.click(hide);
+
+    expect(password).toHaveAttribute("type", "password");
+  });
+
+  it("ne lit pas le nom des icônes et aide les gestionnaires de mots de passe", async () => {
+    installFakeSupabase();
+    await renderApp();
+
+    expect(await screen.findByRole("button", { name: "SE CONNECTER" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Adresse Email")).toHaveAttribute("autocomplete", "email");
+    expect(screen.getByLabelText("Mot de passe")).toHaveAttribute(
+      "autocomplete",
+      "current-password",
+    );
+  });
+});

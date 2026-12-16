@@ -114,6 +114,7 @@ const LoginPage = () => {
               {loginHighlights.map((highlight) => (
                 <div key={highlight.icon} className="flex items-center gap-md">
                   <span
+                    aria-hidden="true"
                     className="material-symbols-outlined text-secondary"
                     data-icon={highlight.icon}
                   >
@@ -159,6 +160,7 @@ const LoginPage = () => {
                     </label>
                     <div className="relative">
                       <span
+                        aria-hidden="true"
                         className="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline"
                         data-icon="mail"
                       >
@@ -166,6 +168,7 @@ const LoginPage = () => {
                       </span>
                       <input
                         className="w-full rounded-lg border border-outline-variant bg-surface-bright py-md pl-[48px] pr-md font-body-md outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        autoComplete="email"
                         id="email"
                         name="email"
                         onChange={updateField("email")}
@@ -186,6 +189,7 @@ const LoginPage = () => {
 
                     <div className="relative">
                       <span
+                        aria-hidden="true"
                         className="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline"
                         data-icon="lock"
                       >
@@ -193,6 +197,7 @@ const LoginPage = () => {
                       </span>
                       <input
                         className="w-full rounded-lg border border-outline-variant bg-surface-bright py-md pl-[48px] pr-[52px] font-body-md outline-none transition-all focus:border-primary focus:ring-2 focus:ring-primary/20"
+                        autoComplete="current-password"
                         id="password"
                         name="password"
                         onChange={updateField("password")}
@@ -201,6 +206,8 @@ const LoginPage = () => {
                         value={form.password}
                       />
                       <button
+                        aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
+                        aria-pressed={showPassword}
                         className="material-symbols-outlined absolute right-md top-1/2 -translate-y-1/2 text-outline transition-colors hover:text-primary"
                         data-icon={showPassword ? "visibility_off" : "visibility"}
                         onClick={() => setShowPassword((value) => !value)}
@@ -233,7 +240,7 @@ const LoginPage = () => {
                     type="submit"
                   >
                     {isSubmitting ? "CONNEXION EN COURS..." : "SE CONNECTER"}
-                    <span className="material-symbols-outlined text-[20px]" data-icon="arrow_forward">
+                    <span aria-hidden="true" className="material-symbols-outlined text-[20px]" data-icon="arrow_forward">
                       arrow_forward
                     </span>
                   </button>
@@ -255,6 +262,7 @@ const LoginPage = () => {
 
             <div className="mt-lg flex items-center justify-center gap-sm rounded-full bg-surface-container-low px-md py-sm">
               <span
+                aria-hidden="true"
                 className="material-symbols-outlined text-[18px] text-secondary"
                 data-icon="verified_user"
               >
