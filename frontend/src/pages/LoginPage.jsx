@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import TopNavBar from "../components/layout/TopNavBar";
 import { useAuth } from "../context/AuthContext";
 import { toLoginErrorMessage } from "../utils/authErrors";
@@ -23,7 +23,7 @@ const footerLinks = ["Mentions Légales", "Confidentialité", "Contact"];
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { signIn, isSupabaseEnabled } = useAuth();
+  const { signIn, isSupabaseEnabled, isAuthenticated } = useAuth();
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -74,6 +74,10 @@ const LoginPage = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (isAuthenticated) {
+    return <Navigate to="/chat" replace />;
+  }
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md selection:bg-primary-fixed selection:text-on-primary-fixed">

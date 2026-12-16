@@ -1,5 +1,7 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import logo from "../../../assets/logo.png";
+import { useAuth } from "../../../context/AuthContext";
+import { useLogout } from "../../../hooks/useLogout";
 
 const homeLinks = [
   {
@@ -26,6 +28,8 @@ const HomeTopNav = () => {
   const { pathname } = useLocation();
   const isLandingPage = pathname === "/";
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+  const logout = useLogout();
 
   return (
     <header className="bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm sticky top-0 z-50">
@@ -68,12 +72,24 @@ const HomeTopNav = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <Link className="hidden lg:block text-primary font-body-md text-sm tracking-wide active:scale-95 transition-transform" to="/login">
-            Se connecter
-          </Link>
-          <Link className="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-bold active:scale-95 transition-transform shadow-sm" to="/signup">
-            S'inscrire
-          </Link>
+          {isAuthenticated ? (
+            <button
+              className="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-bold active:scale-95 transition-transform shadow-sm"
+              onClick={logout}
+              type="button"
+            >
+              Se déconnecter
+            </button>
+          ) : (
+            <>
+              <Link className="hidden lg:block text-primary font-body-md text-sm tracking-wide active:scale-95 transition-transform" to="/login">
+                Se connecter
+              </Link>
+              <Link className="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-bold active:scale-95 transition-transform shadow-sm" to="/signup">
+                S'inscrire
+              </Link>
+            </>
+          )}
         </div>
       </nav>
     </header>
