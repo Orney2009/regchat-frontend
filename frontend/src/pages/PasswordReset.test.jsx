@@ -142,6 +142,14 @@ describe("Nouveau mot de passe", () => {
     expect(display.everShown(INVALID_LINK)).toBe(false);
   });
 
+  it("mène au formulaire même si Supabase renvoie le lien vers l'accueil", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    window.history.replaceState(null, "", `/${recoveryLinkHash(ALICE.email)}`);
+    await renderApp("/");
+
+    expect(await screen.findByLabelText("Nouveau mot de passe")).toBeInTheDocument();
+  });
+
   it("garde le formulaire quand on recharge la page avant d'avoir choisi", async () => {
     installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));

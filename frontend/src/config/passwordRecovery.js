@@ -6,6 +6,7 @@ const STORAGE_KEY = "regchat.auth.passwordRecovery";
 let recoveringUserId = window.sessionStorage.getItem(STORAGE_KEY);
 let status = recoveringUserId ? "active" : "idle";
 const listeners = new Set();
+let redirectPending = false;
 
 const setStatus = (next, userId = null) => {
   status = next;
@@ -32,6 +33,7 @@ export const isRecoveryLinkInUrl = () =>
  */
 export const trackPasswordRecovery = (client, { linkInUrl }) => {
   if (linkInUrl) {
+    redirectPending = true;
     setStatus("checking");
   }
 
@@ -63,6 +65,16 @@ export const trackPasswordRecovery = (client, { linkInUrl }) => {
  * quand le lien est valide et qu'un mot de passe reste à choisir, `idle` sinon.
  */
 export const getPasswordRecoveryStatus = () => status;
+
+/**
+ * Vrai une seule fois, pour l'onglet qui a ouvert le lien : Supabase le renvoie
+ * vers la Site URL quand la page de nouveau mot de passe manque à ses Redirect URLs.
+ */
+export const takeRecoveryRedirect = () => {
+  const pending = redirectPending;
+  redirectPending = false;
+  return pending;
+};
 
 /** Abonnement au format de `useSyncExternalStore`. */
 export const subscribeToPasswordRecovery = (listener) => {
