@@ -10,7 +10,7 @@ import AuthCard, {
 } from "../components/auth/AuthCard";
 import { MIN_PASSWORD_LENGTH } from "../config/authRules";
 import { useAuth } from "../context/AuthContext";
-import { toPasswordUpdateErrorMessage } from "../utils/authErrors";
+import { isPasswordInputError, toPasswordUpdateErrorMessage } from "../utils/authErrors";
 
 const NewPasswordPage = () => {
   const { isLoading, passwordRecoveryStatus, updatePassword } = useAuth();
@@ -57,7 +57,10 @@ const NewPasswordPage = () => {
       await updatePassword(form.password);
       setIsDone(true);
     } catch (error) {
-      setError({ field: "password", message: toPasswordUpdateErrorMessage(error) });
+      setError({
+        field: isPasswordInputError(error) ? "password" : null,
+        message: toPasswordUpdateErrorMessage(error),
+      });
     } finally {
       setIsSubmitting(false);
     }

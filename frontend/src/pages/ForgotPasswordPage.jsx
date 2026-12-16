@@ -9,23 +9,26 @@ import AuthCard, {
   authSubmitClassName,
 } from "../components/auth/AuthCard";
 import { useAuth } from "../context/AuthContext";
-import { toPasswordResetErrorMessage } from "../utils/authErrors";
+import { isEmailInputError, toPasswordResetErrorMessage } from "../utils/authErrors";
 
 const ForgotPasswordPage = () => {
   const { requestPasswordReset } = useAuth();
   const [email, setEmail] = useState("");
   const [sentTo, setSentTo] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
+  const [isEmailInvalid, setIsEmailInvalid] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setErrorMessage("");
+    setIsEmailInvalid(false);
     setSentTo("");
 
     const normalizedEmail = email.trim().toLowerCase();
     if (!normalizedEmail) {
       setErrorMessage("Veuillez renseigner votre adresse e-mail.");
+      setIsEmailInvalid(true);
       return;
     }
 
@@ -35,6 +38,7 @@ const ForgotPasswordPage = () => {
       setSentTo(normalizedEmail);
     } catch (error) {
       setErrorMessage(toPasswordResetErrorMessage(error));
+      setIsEmailInvalid(isEmailInputError(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -62,7 +66,7 @@ const ForgotPasswordPage = () => {
           </label>
           <input
             aria-describedby={errorMessage ? "email-error" : undefined}
-            aria-invalid={Boolean(errorMessage)}
+            aria-invalid={isEmailInvalid}
             autoComplete="email"
             className={authInputClassName}
             id="email"

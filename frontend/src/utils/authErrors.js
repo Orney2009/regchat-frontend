@@ -47,3 +47,11 @@ export const toPasswordUpdateErrorMessage = translator({
   },
   fallback: "La modification a échoué. Demandez un nouveau lien et réessayez.",
 });
+
+/** Vrai si l'erreur vient de l'adresse saisie, et non du service. */
+export const isEmailInputError = (error) =>
+  ["validation_failed", "email_address_invalid"].includes(error?.code);
+
+/** Vrai si l'erreur vient du mot de passe saisi, et non du service. */
+export const isPasswordInputError = (error) =>
+  ["weak_password", "same_password"].includes(error?.code);
