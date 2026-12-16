@@ -40,9 +40,14 @@ const json = (status, body) =>
 /**
  * Remplace le réseau (fetch global) par un faux serveur Supabase Auth.
  * `accounts` : { [email]: { password, id?, confirmed? } }.
+ * `logoutStatus` : code HTTP renvoyé par /logout (204 par défaut).
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
-export const installFakeSupabase = ({ accounts = {}, unreachable = false } = {}) => {
+export const installFakeSupabase = ({
+  accounts = {},
+  unreachable = false,
+  logoutStatus = 204,
+} = {}) => {
   const requests = [];
 
   const fetchMock = vi.fn(async (input, init = {}) => {
@@ -77,7 +82,9 @@ export const installFakeSupabase = ({ accounts = {}, unreachable = false } = {})
     }
 
     if (url.pathname === "/auth/v1/logout") {
-      return new Response(null, { status: 204 });
+      return logoutStatus === 204
+        ? new Response(null, { status: 204 })
+        : json(logoutStatus, { code: logoutStatus, msg: "Internal server error" });
     }
 
     throw new Error(`Route Supabase non simulée : ${url.pathname}`);

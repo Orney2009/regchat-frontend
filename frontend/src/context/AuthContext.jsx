@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { setRememberSession } from "../config/authStorage";
+import { clearStoredSession, setRememberSession } from "../config/authStorage";
 import { supabase } from "../config/supabaseClient";
 
 const AuthContext = createContext(null);
@@ -121,7 +121,12 @@ export const AuthProvider = ({ children }) => {
       const { error } = await supabase.auth.signOut();
 
       if (error) {
-        throw error;
+        // Si le serveur n'a pas pu révoquer la session (réseau, 5xx), auth-js la
+        // garde, même en scope "local" : on la ferme au moins sur cet appareil.
+        console.error("Supabase sign-out error:", error);
+        clearStoredSession();
+        setSession(null);
+        setUser(null);
       }
     },
   };

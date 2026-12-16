@@ -1,5 +1,8 @@
 const PERSISTENCE_KEY = "regchat.auth.persistence";
 
+/** Clé sous laquelle le client Supabase range la session (et ses variantes suffixées). */
+export const AUTH_STORAGE_KEY = "regchat.auth.session";
+
 const preferredStorage = () =>
   window.localStorage.getItem(PERSISTENCE_KEY) === "tab"
     ? window.sessionStorage
@@ -30,4 +33,11 @@ export const authStorage = {
     window.localStorage.removeItem(key);
     window.sessionStorage.removeItem(key);
   },
+};
+
+/** Efface la session conservée sur cet appareil, sans passer par le serveur. */
+export const clearStoredSession = () => {
+  for (const suffix of ["", "-code-verifier", "-user"]) {
+    authStorage.removeItem(`${AUTH_STORAGE_KEY}${suffix}`);
+  }
 };

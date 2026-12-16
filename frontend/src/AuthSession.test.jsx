@@ -5,8 +5,8 @@ import { chatInput, logIn, renderApp } from "./test/renderApp";
 
 const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
 
-const logInAsAlice = async () => {
-  const network = installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+const logInAsAlice = async (options = {}) => {
+  const network = installFakeSupabase({ accounts: { [ALICE.email]: ALICE }, ...options });
   const user = await renderApp("/login");
   await logIn(user, ALICE);
   await chatInput();
@@ -54,9 +54,30 @@ describe("Déconnexion", () => {
       }),
     );
 
-    expect(await screen.findByRole("link", { name: "Se connecter" })).toBeInTheDocument();
+    expect(
+      await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" }),
+    ).toBeInTheDocument();
     expect(requests.some((r) => r.path === "/auth/v1/logout")).toBe(true);
 
+    await renderApp("/login");
+    expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
+  });
+});
+
+describe("Déconnexion quand le serveur d'authentification est en panne", () => {
+  it("ferme quand même la session sur cet appareil", async () => {
+    await logInAsAlice({ logoutStatus: 500 });
+    const user = await renderApp("/chat");
+
+    await user.click(
+      await within(screen.getByRole("complementary")).findByRole("button", {
+        name: "Se déconnecter",
+      }),
+    );
+
+    expect(
+      await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" }),
+    ).toBeInTheDocument();
     await renderApp("/login");
     expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
   });
