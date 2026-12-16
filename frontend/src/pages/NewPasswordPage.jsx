@@ -56,10 +56,10 @@ const NewPasswordPage = () => {
     try {
       await updatePassword(form.password);
       setIsDone(true);
-    } catch (error) {
+    } catch (caught) {
       setError({
-        field: isPasswordInputError(error) ? "password" : null,
-        message: toPasswordUpdateErrorMessage(error),
+        field: isPasswordInputError(caught) ? "password" : null,
+        message: toPasswordUpdateErrorMessage(caught),
       });
     } finally {
       setIsSubmitting(false);
