@@ -46,7 +46,7 @@ const ForgotPasswordPage = () => {
       subtitle="Indiquez l'adresse de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe."
     >
       <form className="space-y-lg" noValidate onSubmit={handleSubmit}>
-        {errorMessage ? <AuthAlert>{errorMessage}</AuthAlert> : null}
+        {errorMessage ? <AuthAlert id="email-error">{errorMessage}</AuthAlert> : null}
         {sentTo ? (
           // Même message que le compte existe ou non : la page ne doit pas
           // permettre de savoir quelles adresses sont inscrites.
@@ -61,6 +61,8 @@ const ForgotPasswordPage = () => {
             Adresse Email
           </label>
           <input
+            aria-describedby={errorMessage ? "email-error" : undefined}
+            aria-invalid={Boolean(errorMessage)}
             autoComplete="email"
             className={authInputClassName}
             id="email"

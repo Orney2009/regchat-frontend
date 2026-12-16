@@ -100,6 +100,18 @@ describe("Demande de réinitialisation", () => {
     expect(requests).toHaveLength(0);
   });
 
+  it("relie l'erreur au champ d'adresse", async () => {
+    installFakeSupabase();
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+    await screen.findByRole("alert");
+
+    const email = screen.getByLabelText("Adresse Email");
+    expect(email).toBeInvalid();
+    expect(email).toHaveAccessibleDescription("Veuillez renseigner votre adresse e-mail.");
+  });
+
   it("demande de patienter quand trop d'e-mails ont été envoyés", async () => {
     installFakeSupabase({ rateLimited: true });
     const user = await renderApp("/mot-de-passe-oublie");
@@ -238,6 +250,23 @@ describe("Nouveau mot de passe", () => {
       "La confirmation du mot de passe ne correspond pas.",
     );
     expect(requests.some((r) => r.method === "PUT")).toBe(false);
+  });
+
+  it("relie la consigne de longueur et l'erreur au champ du mot de passe", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+    const password = await screen.findByLabelText("Nouveau mot de passe");
+
+    expect(password).toHaveAccessibleDescription(/au moins 8 caractères/);
+    expect(password).toBeValid();
+
+    await chooseNewPassword(user, "court");
+    await screen.findByRole("alert");
+
+    expect(password).toBeInvalid();
+    expect(password).toHaveAccessibleDescription(
+      /Le mot de passe doit contenir au moins 8 caractères\./,
+    );
   });
 
   it("exige au moins 8 caractères, comme à l'inscription", async () => {

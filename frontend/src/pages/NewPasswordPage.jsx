@@ -15,25 +15,40 @@ import { toPasswordUpdateErrorMessage } from "../utils/authErrors";
 const NewPasswordPage = () => {
   const { isLoading, passwordRecoveryStatus, updatePassword } = useAuth();
   const [form, setForm] = useState({ password: "", confirmPassword: "" });
-  const [errorMessage, setErrorMessage] = useState("");
+  const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDone, setIsDone] = useState(false);
+
+  const describedBy = (field) => {
+    const ids = [];
+    if (field === "password") {
+      ids.push("password-hint");
+    }
+    if (error?.field === field) {
+      ids.push("password-error");
+    }
+    return ids.length ? ids.join(" ") : undefined;
+  };
 
   const updateField = (field) => (event) =>
     setForm((prev) => ({ ...prev, [field]: event.target.value }));
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setErrorMessage("");
+    setError(null);
 
     if (form.password.length < MIN_PASSWORD_LENGTH) {
-      setErrorMessage(
-        `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`,
-      );
+      setError({
+        field: "password",
+        message: `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`,
+      });
       return;
     }
     if (form.password !== form.confirmPassword) {
-      setErrorMessage("La confirmation du mot de passe ne correspond pas.");
+      setError({
+        field: "confirmPassword",
+        message: "La confirmation du mot de passe ne correspond pas.",
+      });
       return;
     }
 
@@ -42,7 +57,7 @@ const NewPasswordPage = () => {
       await updatePassword(form.password);
       setIsDone(true);
     } catch (error) {
-      setErrorMessage(toPasswordUpdateErrorMessage(error));
+      setError({ field: "password", message: toPasswordUpdateErrorMessage(error) });
     } finally {
       setIsSubmitting(false);
     }
@@ -61,6 +76,7 @@ const NewPasswordPage = () => {
   return (
     <AuthCard
       step={step}
+      subtitleId="password-hint"
       title="Nouveau mot de passe"
       subtitle={
         step === "form"
@@ -101,13 +117,15 @@ const NewPasswordPage = () => {
 
       {step === "form" ? (
         <form className="space-y-lg" noValidate onSubmit={handleSubmit}>
-          {errorMessage ? <AuthAlert>{errorMessage}</AuthAlert> : null}
+          {error ? <AuthAlert id="password-error">{error.message}</AuthAlert> : null}
 
           <div className="space-y-xs">
             <label className={authLabelClassName} htmlFor="password">
               Nouveau mot de passe
             </label>
             <input
+              aria-describedby={describedBy("password")}
+              aria-invalid={error?.field === "password"}
               autoComplete="new-password"
               className={authInputClassName}
               id="password"
@@ -122,6 +140,8 @@ const NewPasswordPage = () => {
               Confirmer le mot de passe
             </label>
             <input
+              aria-describedby={describedBy("confirmPassword")}
+              aria-invalid={error?.field === "confirmPassword"}
               autoComplete="new-password"
               className={authInputClassName}
               id="confirmPassword"

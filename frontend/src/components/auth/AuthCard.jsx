@@ -6,7 +6,7 @@ import HomeTopNav from "../sections/home/HomeTopNav";
  * Quand `step` change, le focus passe sur le titre : sans cela, le contenu remplacé
  * emporte le focus et un lecteur d'écran n'annonce pas le nouvel état.
  */
-const AuthCard = ({ title, subtitle, step, children }) => {
+const AuthCard = ({ title, subtitle, subtitleId, step, children }) => {
   const titleRef = useRef(null);
   const previousStep = useRef(step);
 
@@ -33,7 +33,9 @@ const AuthCard = ({ title, subtitle, step, children }) => {
                   {title}
                 </h2>
                 {subtitle ? (
-                  <p className="font-body-md text-body-md text-on-surface-variant">{subtitle}</p>
+                  <p className="font-body-md text-body-md text-on-surface-variant" id={subtitleId}>
+                    {subtitle}
+                  </p>
                 ) : null}
               </div>
               {children}
@@ -45,8 +47,9 @@ const AuthCard = ({ title, subtitle, step, children }) => {
   );
 };
 
-export const AuthAlert = ({ children }) => (
+export const AuthAlert = ({ id, children }) => (
   <div
+    id={id}
     className="rounded-lg border border-error/20 bg-error-container px-md py-sm text-sm text-on-error-container"
     role="alert"
   >
