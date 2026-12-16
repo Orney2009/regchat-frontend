@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import HomeTopNav from "../components/sections/home/HomeTopNav";
+import { MIN_PASSWORD_LENGTH } from "../config/authRules";
 
 const signupBenefits = [
   {
@@ -80,8 +81,10 @@ const SignupPage = () => {
       return;
     }
 
-    if (form.password.length < 8) {
-      setErrorMessage("Le mot de passe doit contenir au moins 8 caractères.");
+    if (form.password.length < MIN_PASSWORD_LENGTH) {
+      setErrorMessage(
+        `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`,
+      );
       return;
     }
 

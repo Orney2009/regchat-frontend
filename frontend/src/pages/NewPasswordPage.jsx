@@ -8,10 +8,9 @@ import AuthCard, {
   authLinkClassName,
   authSubmitClassName,
 } from "../components/auth/AuthCard";
+import { MIN_PASSWORD_LENGTH } from "../config/authRules";
 import { useAuth } from "../context/AuthContext";
 import { toPasswordUpdateErrorMessage } from "../utils/authErrors";
-
-const MIN_PASSWORD_LENGTH = 8;
 
 const NewPasswordPage = () => {
   const { isLoading, passwordRecoveryStatus, updatePassword } = useAuth();
