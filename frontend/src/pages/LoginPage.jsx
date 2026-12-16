@@ -215,20 +215,28 @@ const LoginPage = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-sm">
-                    <input
-                      checked={form.remember}
-                      className="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
-                      id="remember"
-                      onChange={updateField("remember")}
-                      type="checkbox"
-                    />
-                    <label
-                      className="select-none font-body-md text-body-md text-on-surface-variant"
-                      htmlFor="remember"
+                  <div className="flex items-center justify-between gap-sm">
+                    <div className="flex items-center gap-sm">
+                      <input
+                        checked={form.remember}
+                        className="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
+                        id="remember"
+                        onChange={updateField("remember")}
+                        type="checkbox"
+                      />
+                      <label
+                        className="select-none font-body-md text-body-md text-on-surface-variant"
+                        htmlFor="remember"
+                      >
+                        Se souvenir de moi
+                      </label>
+                    </div>
+                    <Link
+                      className="font-body-md text-body-md text-secondary hover:underline"
+                      to="/mot-de-passe-oublie"
                     >
-                      Se souvenir de moi
-                    </label>
+                      Mot de passe oublié ?
+                    </Link>
                   </div>
 
                   <button

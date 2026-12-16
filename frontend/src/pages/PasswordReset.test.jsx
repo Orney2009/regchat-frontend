@@ -1,0 +1,162 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import {
+  EXPIRED_RECOVERY_LINK_HASH,
+  installFakeSupabase,
+  recoveryLinkHash,
+} from "../test/fakeSupabase";
+import { chatInput, logIn, renderApp } from "../test/renderApp";
+
+const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
+
+const openRecoveryLink = (hash) => {
+  window.history.replaceState(null, "", `/nouveau-mot-de-passe${hash}`);
+  return renderApp("/nouveau-mot-de-passe");
+};
+
+const chooseNewPassword = async (user, password, confirmation = password) => {
+  await user.type(await screen.findByLabelText("Nouveau mot de passe"), password);
+  await user.type(screen.getByLabelText("Confirmer le mot de passe"), confirmation);
+  await user.click(screen.getByRole("button", { name: /enregistrer/i }));
+};
+
+describe("Demande de réinitialisation", () => {
+  it("est accessible depuis la page de connexion", async () => {
+    installFakeSupabase();
+    const user = await renderApp("/login");
+
+    await user.click(screen.getByRole("link", { name: "Mot de passe oublié ?" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Mot de passe oublié" }),
+    ).toBeInTheDocument();
+  });
+
+  it("envoie le lien vers la page de nouveau mot de passe et le confirme", async () => {
+    const { requests } = installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.type(screen.getByLabelText("Adresse Email"), "  Alice@Exemple.bj ");
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Si un compte existe pour alice@exemple.bj, un e-mail contenant un lien de réinitialisation vient d'être envoyé.",
+    );
+    const recover = requests.find((r) => r.path === "/auth/v1/recover");
+    expect(recover.body.email).toBe(ALICE.email);
+    expect(new URLSearchParams(recover.query).get("redirect_to")).toBe(
+      `${window.location.origin}/nouveau-mot-de-passe`,
+    );
+  });
+
+  it("demande une adresse avant d'envoyer quoi que ce soit", async () => {
+    const { requests } = installFakeSupabase();
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Veuillez renseigner votre adresse e-mail.",
+    );
+    expect(requests).toHaveLength(0);
+  });
+
+  it("demande de patienter quand trop d'e-mails ont été envoyés", async () => {
+    installFakeSupabase({ rateLimited: true });
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.type(screen.getByLabelText("Adresse Email"), ALICE.email);
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Trop de demandes en peu de temps. Patientez quelques minutes avant de réessayer.",
+    );
+  });
+
+  it("signale un service injoignable", async () => {
+    installFakeSupabase({ unreachable: true });
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.type(screen.getByLabelText("Adresse Email"), ALICE.email);
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Service injoignable. Vérifiez votre connexion internet et réessayez.",
+    );
+  });
+});
+
+describe("Nouveau mot de passe", () => {
+  it("remplace le mot de passe, qui sert ensuite à se connecter", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    await chooseNewPassword(user, "nouveau-secret-42");
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Votre mot de passe a été modifié.",
+    );
+
+    await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
+    const nextUser = await renderApp("/login");
+    await logIn(nextUser, { email: ALICE.email, password: "nouveau-secret-42" });
+    expect(await chatInput()).toBeInTheDocument();
+  });
+
+  it("refuse une confirmation différente sans appeler Supabase", async () => {
+    const { requests } = installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    await chooseNewPassword(user, "nouveau-secret-42", "autre-secret-42");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "La confirmation du mot de passe ne correspond pas.",
+    );
+    expect(requests.some((r) => r.method === "PUT")).toBe(false);
+  });
+
+  it("exige au moins 8 caractères, comme à l'inscription", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    await chooseNewPassword(user, "court");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Le mot de passe doit contenir au moins 8 caractères.",
+    );
+  });
+
+  it("refuse de reprendre l'ancien mot de passe", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    await chooseNewPassword(user, ALICE.password);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Le nouveau mot de passe doit être différent de l'ancien.",
+    );
+  });
+
+  it("explique qu'un lien expiré doit être redemandé", async () => {
+    installFakeSupabase();
+    await openRecoveryLink(EXPIRED_RECOVERY_LINK_HASH);
+
+    expect(
+      await screen.findByText("Ce lien de réinitialisation est invalide ou a expiré."),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nouveau mot de passe")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Demander un nouveau lien" }),
+    ).toHaveAttribute("href", "/mot-de-passe-oublie");
+  });
+
+  it("ne propose pas le formulaire sans lien de réinitialisation", async () => {
+    installFakeSupabase();
+    await renderApp("/nouveau-mot-de-passe");
+
+    expect(
+      await screen.findByText("Ce lien de réinitialisation est invalide ou a expiré."),
+    ).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nouveau mot de passe")).not.toBeInTheDocument();
+  });
+});

@@ -110,14 +110,6 @@ describe("Contenu de la page de connexion", () => {
     expect(screen.getAllByText(/regchat/i).length).toBeGreaterThan(0);
   });
 
-  it("ne propose pas de lien de réinitialisation qui ne mène nulle part", async () => {
-    installFakeSupabase();
-    await renderApp();
-    await screen.findByRole("heading", { name: "Connexion" });
-
-    expect(screen.queryByRole("link", { name: /mot de passe oublié/i })).not.toBeInTheDocument();
-  });
-
   // La barre du haut est partagée avec l'accueil : ses liens n'entrent pas ici.
   it("ne contient aucun lien vers une page inexistante", async () => {
     installFakeSupabase();
