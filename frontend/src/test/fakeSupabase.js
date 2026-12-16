@@ -41,12 +41,14 @@ const json = (status, body) =>
  * Remplace le réseau (fetch global) par un faux serveur Supabase Auth.
  * `accounts` : { [email]: { password, id?, confirmed? } }.
  * `logoutStatus` : code HTTP renvoyé par /logout (204 par défaut).
+ * `signInFailure` : si vrai, la connexion échoue sur une erreur serveur inattendue.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
 export const installFakeSupabase = ({
   accounts = {},
   unreachable = false,
   logoutStatus = 204,
+  signInFailure = false,
 } = {}) => {
   const requests = [];
 
@@ -63,6 +65,9 @@ export const installFakeSupabase = ({
     }
 
     if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
+      if (signInFailure) {
+        return json(500, { code: 500, error_code: "unexpected_failure", msg: "Unexpected failure" });
+      }
       const account = accounts[body.email];
       if (!account || account.password !== body.password) {
         return json(400, {

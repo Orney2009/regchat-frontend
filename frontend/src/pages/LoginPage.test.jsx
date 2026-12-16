@@ -17,7 +17,40 @@ describe("Connexion", () => {
   });
 });
 
+describe("Adresse /connexion", () => {
+  it("mène à la même page de connexion", async () => {
+    installFakeSupabase();
+    await renderApp("/connexion");
+
+    expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
+  });
+});
+
 describe("Erreurs de connexion", () => {
+  it("demande les deux champs avant d'appeler le serveur", async () => {
+    const { requests } = installFakeSupabase();
+    const user = await renderApp();
+    await screen.findByLabelText("Adresse Email");
+
+    await user.click(screen.getByRole("button", { name: /se connecter/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Veuillez renseigner votre e-mail et votre mot de passe.",
+    );
+    expect(requests).toEqual([]);
+  });
+
+  it("affiche un message générique sur une erreur serveur inattendue", async () => {
+    installFakeSupabase({ signInFailure: true });
+    const user = await renderApp();
+
+    await logIn(user, ALICE);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "La connexion a échoué. Réessayez plus tard.",
+    );
+  });
+
   it("signale en français des identifiants incorrects, sans quitter la page", async () => {
     installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
     const user = await renderApp();
