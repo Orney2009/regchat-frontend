@@ -10,6 +10,12 @@ import { vi } from "vitest";
  */
 export const renderApp = async (path = "/login") => {
   cleanup();
+  // Le client précédent garde sinon sa minuterie de rafraîchissement et son
+  // BroadcastChannel (propriété interne d'auth-js, sans API publique pour le
+  // fermer) actifs, et réagirait aux événements du nouveau.
+  const { supabase: previousClient } = await import("../config/supabaseClient");
+  await previousClient?.auth.stopAutoRefresh();
+  previousClient?.auth.broadcastChannel?.close();
   vi.resetModules();
   const { default: App } = await import("../App.jsx");
   const user = userEvent.setup();
