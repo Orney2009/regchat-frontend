@@ -64,6 +64,18 @@ describe("Demande de réinitialisation", () => {
     );
   });
 
+  it("répond pareil pour une adresse sans compte, sans révéler qu'elle n'est pas inscrite", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.type(screen.getByLabelText("Adresse Email"), "inconnu@exemple.bj");
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+
+    expect(await screen.findByRole("status")).toHaveTextContent(
+      "Si un compte existe pour inconnu@exemple.bj, un e-mail contenant un lien de réinitialisation vient d'être envoyé.",
+    );
+  });
+
   it("demande une adresse avant d'envoyer quoi que ce soit", async () => {
     const { requests } = installFakeSupabase();
     const user = await renderApp("/mot-de-passe-oublie");
