@@ -84,7 +84,9 @@ const NewPasswordPage = () => {
     );
   }
 
-  if (!isPasswordRecovery) {
+  // Supabase émet USER_UPDATED, qui clôt la récupération, avant que
+  // updatePassword ne rende la main : le formulaire reste affiché jusque-là.
+  if (!isPasswordRecovery && !isSubmitting) {
     return (
       <AuthCard title="Nouveau mot de passe">
         {isLinkChecked ? (

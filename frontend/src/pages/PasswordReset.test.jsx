@@ -14,6 +14,20 @@ const openRecoveryLink = (hash) => {
   return renderApp("/nouveau-mot-de-passe");
 };
 
+const INVALID_LINK = "Ce lien de réinitialisation est invalide ou a expiré.";
+
+// Un message affiché puis remplacé dans la foulée échappe aux findBy* :
+// on garde tous les textes que la page a montrés.
+const recordDisplayedTexts = () => {
+  const texts = [];
+  const observer = new MutationObserver(() => texts.push(document.body.textContent));
+  observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+  return {
+    everShown: (text) => texts.some((t) => t.includes(text)),
+    stop: () => observer.disconnect(),
+  };
+};
+
 const chooseNewPassword = async (user, password, confirmation = password) => {
   await user.type(await screen.findByLabelText("Nouveau mot de passe"), password);
   await user.type(screen.getByLabelText("Confirmer le mot de passe"), confirmation);
@@ -101,6 +115,19 @@ describe("Nouveau mot de passe", () => {
     const nextUser = await renderApp("/login");
     await logIn(nextUser, { email: ALICE.email, password: "nouveau-secret-42" });
     expect(await chatInput()).toBeInTheDocument();
+  });
+
+  it("n'affiche jamais « lien invalide » après un changement réussi", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+    await screen.findByLabelText("Nouveau mot de passe");
+    const display = recordDisplayedTexts();
+
+    await chooseNewPassword(user, "nouveau-secret-42");
+    await screen.findByRole("status");
+
+    display.stop();
+    expect(display.everShown(INVALID_LINK)).toBe(false);
   });
 
   it("refuse une confirmation différente sans appeler Supabase", async () => {
