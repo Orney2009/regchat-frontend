@@ -14,6 +14,16 @@ const UNREACHABLE_MESSAGE =
 
 const INVALID_EMAIL_MESSAGE = "Adresse e-mail invalide. Vérifiez sa saisie.";
 
+const EMAIL_INPUT_MESSAGES = {
+  validation_failed: INVALID_EMAIL_MESSAGE,
+  email_address_invalid: INVALID_EMAIL_MESSAGE,
+};
+
+const PASSWORD_INPUT_MESSAGES = {
+  same_password: "Le nouveau mot de passe doit être différent de l'ancien.",
+  weak_password: "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié.",
+};
+
 /** Traduit une erreur de `signIn` en message affichable à l'utilisateur. */
 export const toLoginErrorMessage = translator({
   unreachable:
@@ -32,8 +42,7 @@ export const toPasswordResetErrorMessage = translator({
   byCode: {
     over_email_send_rate_limit:
       "Trop de demandes en peu de temps. Patientez quelques minutes avant de réessayer.",
-    validation_failed: INVALID_EMAIL_MESSAGE,
-    email_address_invalid: INVALID_EMAIL_MESSAGE,
+    ...EMAIL_INPUT_MESSAGES,
   },
   fallback: "L'envoi du lien a échoué. Réessayez plus tard.",
 });
@@ -41,17 +50,14 @@ export const toPasswordResetErrorMessage = translator({
 /** Traduit une erreur de `updatePassword` en message affichable. */
 export const toPasswordUpdateErrorMessage = translator({
   unreachable: UNREACHABLE_MESSAGE,
-  byCode: {
-    same_password: "Le nouveau mot de passe doit être différent de l'ancien.",
-    weak_password: "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié.",
-  },
+  byCode: PASSWORD_INPUT_MESSAGES,
   fallback: "La modification a échoué. Demandez un nouveau lien et réessayez.",
 });
 
 /** Vrai si l'erreur vient de l'adresse saisie, et non du service. */
 export const isEmailInputError = (error) =>
-  ["validation_failed", "email_address_invalid"].includes(error?.code);
+  Object.hasOwn(EMAIL_INPUT_MESSAGES, error?.code ?? "");
 
 /** Vrai si l'erreur vient du mot de passe saisi, et non du service. */
 export const isPasswordInputError = (error) =>
-  ["weak_password", "same_password"].includes(error?.code);
+  Object.hasOwn(PASSWORD_INPUT_MESSAGES, error?.code ?? "");
