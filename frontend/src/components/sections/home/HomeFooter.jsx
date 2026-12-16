@@ -5,18 +5,6 @@ const HomeFooter = () => {
         <p className="font-caption text-xs uppercase tracking-widest text-slate-500">
           © 2026 RegChat · Outil d'aide à la décision, sans valeur d'avis juridique
         </p>
-
-        <div className="flex flex-wrap justify-center gap-8">
-          <a className="font-caption text-xs uppercase tracking-widest text-slate-500 hover:text-primary underline underline-offset-4 transition-opacity opacity-100 hover:opacity-80" href="#">
-            Privacy Policy
-          </a>
-          <a className="font-caption text-xs uppercase tracking-widest text-slate-500 hover:text-primary underline underline-offset-4 transition-opacity opacity-100 hover:opacity-80" href="#">
-            Regulatory Compliance
-          </a>
-          <a className="font-caption text-xs uppercase tracking-widest text-slate-500 hover:text-primary underline underline-offset-4 transition-opacity opacity-100 hover:opacity-80" href="#">
-            Contact Support
-          </a>
-        </div>
       </div>
     </footer>
   );
