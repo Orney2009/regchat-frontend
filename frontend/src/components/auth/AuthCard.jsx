@@ -1,30 +1,49 @@
+import { useEffect, useRef } from "react";
 import HomeTopNav from "../sections/home/HomeTopNav";
 
-/** Carte centrée des pages d'authentification secondaires, au style de la page de connexion. */
-const AuthCard = ({ title, subtitle, children }) => (
-  <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md">
-    <HomeTopNav />
+/**
+ * Carte centrée des pages d'authentification secondaires, au style de la page de connexion.
+ * Quand `step` change, le focus passe sur le titre : sans cela, le contenu remplacé
+ * emporte le focus et un lecteur d'écran n'annonce pas le nouvel état.
+ */
+const AuthCard = ({ title, subtitle, step, children }) => {
+  const titleRef = useRef(null);
+  const previousStep = useRef(step);
 
-    <main className="flex flex-1 items-center justify-center bg-surface pattern-overlay px-gutter py-xl">
-      <section className="w-full max-w-[520px]">
-        <div className="relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-xl shadow-sm">
-          <div className="absolute top-0 left-0 h-1 w-full bg-secondary" />
-          <div className="beninese-pattern absolute inset-0 pointer-events-none" />
+  useEffect(() => {
+    if (previousStep.current !== step) {
+      previousStep.current = step;
+      titleRef.current?.focus();
+    }
+  }, [step]);
 
-          <div className="relative z-10">
-            <div className="mb-xl space-y-xs">
-              <h2 className="font-h2 text-h2 text-primary">{title}</h2>
-              {subtitle ? (
-                <p className="font-body-md text-body-md text-on-surface-variant">{subtitle}</p>
-              ) : null}
+  return (
+    <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md">
+      <HomeTopNav />
+
+      <main className="flex flex-1 items-center justify-center bg-surface pattern-overlay px-gutter py-xl">
+        <section className="w-full max-w-[520px]">
+          <div className="relative overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest p-xl shadow-sm">
+            <div className="absolute top-0 left-0 h-1 w-full bg-secondary" />
+            <div className="beninese-pattern absolute inset-0 pointer-events-none" />
+
+            <div className="relative z-10">
+              <div className="mb-xl space-y-xs">
+                <h2 className="font-h2 text-h2 text-primary outline-none" ref={titleRef} tabIndex={-1}>
+                  {title}
+                </h2>
+                {subtitle ? (
+                  <p className="font-body-md text-body-md text-on-surface-variant">{subtitle}</p>
+                ) : null}
+              </div>
+              {children}
             </div>
-            {children}
           </div>
-        </div>
-      </section>
-    </main>
-  </div>
-);
+        </section>
+      </main>
+    </div>
+  );
+};
 
 export const AuthAlert = ({ children }) => (
   <div

@@ -165,6 +165,24 @@ describe("Nouveau mot de passe", () => {
     expect(display.everShown(INVALID_LINK)).toBe(false);
   });
 
+  it("place le focus sur le titre une fois le mot de passe changé", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    await chooseNewPassword(user, "nouveau-secret-42");
+    await screen.findByText(/votre mot de passe a été modifié/i);
+
+    expect(screen.getByRole("heading", { name: "Nouveau mot de passe" })).toHaveFocus();
+  });
+
+  it("annonce la vérification du lien aux lecteurs d'écran", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } }, latencyMs: 200 });
+    await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    expect(await screen.findByRole("status")).toHaveTextContent("Vérification du lien…");
+    expect(await screen.findByLabelText("Nouveau mot de passe")).toBeInTheDocument();
+  });
+
   it("n'affiche jamais « lien invalide » après un changement réussi", async () => {
     installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));

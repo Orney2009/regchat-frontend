@@ -60,6 +60,7 @@ const NewPasswordPage = () => {
 
   return (
     <AuthCard
+      step={step}
       title="Nouveau mot de passe"
       subtitle={
         step === "form"
@@ -79,7 +80,7 @@ const NewPasswordPage = () => {
       ) : null}
 
       {step === "checking" ? (
-        <p className="font-body-md text-body-md text-on-surface-variant">
+        <p className="font-body-md text-body-md text-on-surface-variant" role="status">
           Vérification du lien…
         </p>
       ) : null}

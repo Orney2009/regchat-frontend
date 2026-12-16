@@ -77,6 +77,7 @@ const json = (status, body) =>
  * `signInFailure` : si vrai, la connexion échoue sur une erreur serveur inattendue.
  * `rateLimited` : Supabase refuse d'envoyer un nouvel e-mail de réinitialisation.
  * `minPasswordLength` : politique de mot de passe du projet, plus stricte que l'interface.
+ * `latencyMs` : délai avant chaque réponse, pour observer les états d'attente.
  * `failingRequests` : requêtes (« PUT /auth/v1/user ») qui échouent en erreur 500.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
@@ -88,6 +89,7 @@ export const installFakeSupabase = ({
   rateLimited = false,
   minPasswordLength = 6,
   failingRequests = [],
+  latencyMs = 0,
 } = {}) => {
   const requests = [];
 
@@ -98,6 +100,9 @@ export const installFakeSupabase = ({
 
     if (url.origin !== SUPABASE_URL) {
       throw new Error(`Appel réseau inattendu : ${url.href}`);
+    }
+    if (latencyMs) {
+      await new Promise((resolve) => setTimeout(resolve, latencyMs));
     }
     if (unreachable) {
       throw new TypeError("Failed to fetch");
