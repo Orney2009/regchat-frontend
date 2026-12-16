@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import ChatPage from "./pages/ChatPage";
 import HomePage from "./pages/HomePage";
+import LoginPage from "./pages/LoginPage";
 import RegulationsPage from "./pages/RegulationsPage";
 import SignupPage from "./pages/SignupPage";
 import { AuthProvider } from "./context/AuthContext";
@@ -13,6 +14,8 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/chat" element={<ChatPage />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/connexion" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/regulations" element={<RegulationsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

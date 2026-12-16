@@ -68,7 +68,7 @@ const HomeTopNav = () => {
         </div>
 
         <div className="flex items-center gap-4">
-          <Link className="hidden lg:block text-primary font-body-md text-sm tracking-wide active:scale-95 transition-transform" to="/chat">
+          <Link className="hidden lg:block text-primary font-body-md text-sm tracking-wide active:scale-95 transition-transform" to="/login">
             Se connecter
           </Link>
           <Link className="bg-primary text-on-primary px-6 py-2 rounded-lg font-label-bold active:scale-95 transition-transform shadow-sm" to="/signup">

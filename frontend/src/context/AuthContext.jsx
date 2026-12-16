@@ -81,6 +81,22 @@ export const AuthProvider = ({ children }) => {
 
       return data;
     },
+    async signIn({ email, password }) {
+      if (!supabase) {
+        throw new Error("Supabase is not configured");
+      }
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      return data;
+    },
     async refreshSession() {
       if (!supabase) {
         return null;
