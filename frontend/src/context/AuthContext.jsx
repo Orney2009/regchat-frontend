@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { clearStoredSession, setRememberSession, storedAccessToken } from "../config/authStorage";
 import { supabase } from "../config/supabaseClient";
 
 const AuthContext = createContext(null);
@@ -44,6 +45,12 @@ export const AuthProvider = ({ children }) => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      // auth-js relaie aussi les changements des autres onglets, quel que soit
+      // le stockage choisi : un onglet temporaire et un onglet durable n'ont pas
+      // la même session. Seul ce que cet onglet a stocké fait foi.
+      if ((nextSession?.access_token ?? null) !== storedAccessToken()) {
+        return;
+      }
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       setIsLoading(false);
@@ -81,6 +88,24 @@ export const AuthProvider = ({ children }) => {
 
       return data;
     },
+    async signIn({ email, password, remember }) {
+      if (!supabase) {
+        throw new Error("Supabase is not configured");
+      }
+
+      setRememberSession(remember);
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      return data;
+    },
     async refreshSession() {
       if (!supabase) {
         return null;
@@ -102,7 +127,12 @@ export const AuthProvider = ({ children }) => {
       const { error } = await supabase.auth.signOut();
 
       if (error) {
-        throw error;
+        // Si le serveur n'a pas pu révoquer la session (réseau, 5xx), auth-js la
+        // garde, même en scope "local" : on la ferme au moins sur cet appareil.
+        console.error("Supabase sign-out error:", error);
+        clearStoredSession();
+        setSession(null);
+        setUser(null);
       }
     },
   };

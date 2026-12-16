@@ -274,7 +274,7 @@ const SignupPage = () => {
               </div>
 
               <p className="text-center font-body-md text-on-surface-variant">
-                Vous avez déjà un compte ? <Link className="text-primary font-bold hover:underline" to="/chat">Se connecter</Link>
+                Vous avez déjà un compte ? <Link className="text-primary font-bold hover:underline" to="/login">Se connecter</Link>
               </p>
             </form>
           </div>

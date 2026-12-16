@@ -1,7 +1,9 @@
 import Button from "../ui/Button";
 import logo from "../../assets/logo.png";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import { useChat } from "../../context/ChatContext";
+import { useLogout } from "../../hooks/useLogout";
 
 const NavItem = ({ icon, label, active = false, onClick = () => {} }) => {
   
@@ -30,6 +32,8 @@ const NavItem = ({ icon, label, active = false, onClick = () => {} }) => {
 const SideNavBar = ({ activeLabel = null }) => {
   const navigate = useNavigate();
   const { resetConversation } = useChat();
+  const { isAuthenticated, user } = useAuth();
+  const logout = useLogout();
 
   const handleNewConsultation = () => {
     resetConversation();
@@ -104,6 +108,33 @@ const SideNavBar = ({ activeLabel = null }) => {
               <span>{item.label}</span>
             </div>
           ))}
+        </div>
+
+        <div className="pt-6 border-t border-stone-200 dark:border-stone-800 px-4 space-y-3 normal-case tracking-normal">
+          {isAuthenticated ? (
+            <>
+              <p className="text-stone-600 dark:text-stone-400 truncate" title={user.email}>
+                {user.email}
+              </p>
+              <button
+                className="flex items-center gap-2 text-primary hover:underline"
+                onClick={logout}
+                type="button"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined" data-icon="logout">
+                  logout
+                </span>
+                Se déconnecter
+              </button>
+            </>
+          ) : (
+            <Link className="flex items-center gap-2 text-primary hover:underline" to="/login">
+              <span aria-hidden="true" className="material-symbols-outlined" data-icon="login">
+                login
+              </span>
+              Se connecter
+            </Link>
+          )}
         </div>
       </div>
     </aside>
