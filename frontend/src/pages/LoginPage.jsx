@@ -19,8 +19,6 @@ const loginHighlights = [
   },
 ];
 
-const footerLinks = ["Mentions Légales", "Confidentialité", "Contact"];
-
 const LoginPage = () => {
   const navigate = useNavigate();
   const { signIn, isSupabaseEnabled, isAuthenticated, isLoading } = useAuth();
@@ -285,18 +283,6 @@ const LoginPage = () => {
             <p className="font-caption text-caption text-on-surface-variant opacity-80">
               © 2026 RegChat · Outil d'aide à la décision, sans valeur d'avis juridique
             </p>
-          </div>
-
-          <div className="flex gap-lg">
-            {footerLinks.map((label) => (
-              <a
-                key={label}
-                className="font-caption text-caption text-on-surface-variant opacity-80 transition-opacity hover:opacity-100 hover:text-secondary"
-                href="#"
-              >
-                {label}
-              </a>
-            ))}
           </div>
         </div>
       </footer>
