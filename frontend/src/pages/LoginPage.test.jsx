@@ -1,9 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { installFakeSupabase } from "../test/fakeSupabase";
-import { chatInput, logIn, renderApp } from "../test/renderApp";
-
-const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
+import { ALICE, chatInput, logIn, renderApp } from "../test/renderApp";
 
 describe("Connexion", () => {
   it("mène au chat avec des identifiants valides", async () => {

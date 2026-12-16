@@ -1,17 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { installFakeSupabase } from "./test/fakeSupabase";
-import { chatInput, logIn, renderApp } from "./test/renderApp";
-
-const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
-
-const logInAsAlice = async (options = {}) => {
-  const network = installFakeSupabase({ accounts: { [ALICE.email]: ALICE }, ...options });
-  const user = await renderApp("/login");
-  await logIn(user, ALICE);
-  await chatInput();
-  return network;
-};
+import { ALICE, chatInput, logInAsAlice, renderApp } from "./test/renderApp";
 
 describe("Session ouverte", () => {
   it("renvoie vers le chat l'utilisateur déjà connecté qui revient sur /login", async () => {

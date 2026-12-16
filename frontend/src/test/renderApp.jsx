@@ -2,6 +2,9 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
+import { installFakeSupabase } from "./fakeSupabase";
+
+export const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
 
 /**
  * Monte l'application complète sur `path`, avec des modules rechargés : le client
@@ -34,3 +37,20 @@ export const logIn = async (user, { email, password }) => {
 };
 
 export const chatInput = () => screen.findByPlaceholderText(/urban regulations/i);
+
+/**
+ * Connecte ALICE depuis /login et attend le chat. `remember` règle la case
+ * « Se souvenir de moi » (laissée par défaut si absent) ; les autres options
+ * configurent le faux serveur. Renvoie le journal des requêtes.
+ */
+export const logInAsAlice = async ({ remember, ...serverOptions } = {}) => {
+  const network = installFakeSupabase({ accounts: { [ALICE.email]: ALICE }, ...serverOptions });
+  const user = await renderApp("/login");
+  const checkbox = await screen.findByRole("checkbox", { name: "Se souvenir de moi" });
+  if (remember !== undefined && checkbox.checked !== remember) {
+    await user.click(checkbox);
+  }
+  await logIn(user, ALICE);
+  await chatInput();
+  return network;
+};
