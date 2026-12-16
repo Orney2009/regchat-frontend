@@ -25,6 +25,9 @@ export const toPasswordResetErrorMessage = (error) => {
   if (error?.code === "over_email_send_rate_limit") {
     return "Trop de demandes en peu de temps. Patientez quelques minutes avant de réessayer.";
   }
+  if (error?.code === "validation_failed" || error?.code === "email_address_invalid") {
+    return "Adresse e-mail invalide. Vérifiez sa saisie.";
+  }
   return "L'envoi du lien a échoué. Réessayez plus tard.";
 };
 

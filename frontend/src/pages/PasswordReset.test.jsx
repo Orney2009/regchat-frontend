@@ -76,6 +76,18 @@ describe("Demande de réinitialisation", () => {
     );
   });
 
+  it("signale une adresse mal formée plutôt que de faire réessayer plus tard", async () => {
+    installFakeSupabase();
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.type(screen.getByLabelText("Adresse Email"), "alice@exemple");
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Adresse e-mail invalide. Vérifiez sa saisie.",
+    );
+  });
+
   it("demande une adresse avant d'envoyer quoi que ce soit", async () => {
     const { requests } = installFakeSupabase();
     const user = await renderApp("/mot-de-passe-oublie");

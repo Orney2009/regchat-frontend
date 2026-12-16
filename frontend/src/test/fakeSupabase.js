@@ -122,6 +122,13 @@ export const installFakeSupabase = ({
     }
 
     if (url.pathname === "/auth/v1/recover") {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) {
+        return json(400, {
+          code: 400,
+          error_code: "validation_failed",
+          msg: "Unable to validate email address: invalid format",
+        });
+      }
       if (rateLimited) {
         return json(429, {
           code: 429,
