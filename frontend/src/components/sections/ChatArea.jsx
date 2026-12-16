@@ -13,12 +13,12 @@ const ChatArea = ({ messages = [], isLoading = false }) => {
             <DateDivider date={new Date().toLocaleDateString()} icon="architecture" />
             <ChatMessage
               role="ai"
-              sender="Urban Assistant"
+              sender="RegChat"
               timestamp={new Date().toLocaleTimeString([], {
                 hour: "2-digit",
                 minute: "2-digit",
               })}
-              content="Welcome to the Urban AI Console. I am your assistant for Beninese urban planning regulations. How can I assist you with the National Building Code or zoning inquiries in Cotonou and Porto-Novo today?"
+              content="Welcome to RegChat. I am your assistant for Beninese urban planning regulations. How can I assist you with the National Building Code or zoning inquiries in Cotonou and Porto-Novo today?"
               quickReplies={["Zoning Laws", "Permits", "Land Mapping"]}
             />
           </>
@@ -52,7 +52,7 @@ const ChatArea = ({ messages = [], isLoading = false }) => {
               <div className="w-2 h-2 bg-stone-400 rounded-full"></div>
               <div className="w-2 h-2 bg-stone-400 rounded-full"></div>
             </div>
-            <span className="text-stone-500 text-sm">Urban Assistant is typing...</span>
+            <span className="text-stone-500 text-sm">RegChat is typing...</span>
           </div>
         )}
       </div>

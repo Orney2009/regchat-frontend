@@ -46,7 +46,7 @@ const ChatPage = () => {
             hour: "2-digit",
             minute: "2-digit",
           }),
-          sender: "Urban Assistant",
+          sender: "RegChat",
           sources: response.sources,
           confidence: response.confidence,
           isMarkdown: true,
@@ -63,7 +63,7 @@ const ChatPage = () => {
             hour: "2-digit",
             minute: "2-digit",
           }),
-          sender: "Urban Assistant",
+          sender: "RegChat",
           isError: true,
         },
       ]);

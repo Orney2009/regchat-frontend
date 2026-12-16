@@ -7,15 +7,15 @@ import { MIN_PASSWORD_LENGTH } from "../config/authRules";
 const signupBenefits = [
   {
     icon: "verified",
-    text: "Accès sécurisé aux services gouvernementaux",
+    text: "Réponses sourcées sur les lois, décrets et arrêtés de la construction au Bénin.",
   },
   {
-    icon: "notifications_active",
-    text: "Notifications sur l'évolution de vos dossiers",
+    icon: "history",
+    text: "Historique de vos conversations conservé dans votre compte.",
   },
   {
-    icon: "account_balance",
-    text: "Conformité totale avec le code de l'urbanisme",
+    icon: "gavel",
+    text: "Chaque réponse cite les articles et textes de référence.",
   },
 ];
 
@@ -131,9 +131,9 @@ const SignupPage = () => {
             <div className="bg-surface-container-low border border-outline-variant p-xl rounded-xl relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1 h-full bg-secondary" />
 
-              <h1 className="font-h1 text-h1 text-primary mb-md">Créez votre compte citoyen</h1>
+              <h1 className="font-h1 text-h1 text-primary mb-md">Créez votre compte RegChat</h1>
               <p className="font-body-lg text-body-lg text-on-surface-variant mb-xl">
-                Rejoignez la plateforme officielle de gestion urbaine du Bénin. Accédez aux permis de construire, consultez le cadastre et suivez vos demandes en temps réel.
+                Créez un compte pour interroger la réglementation de l'urbanisme et de la construction au Bénin et retrouver vos conversations.
               </p>
 
               <div className="space-y-md">
@@ -258,7 +258,7 @@ const SignupPage = () => {
                   type="checkbox"
                 />
                 <p className="font-caption text-caption text-on-surface-variant">
-                  J'accepte les <a className="text-secondary underline" href="#">conditions générales d'utilisation</a> et la politique de protection des données personnelles du Ministère du Cadre de Vie.
+                  J'accepte les <a className="text-secondary underline" href="#">conditions générales d'utilisation</a> et la politique de protection des données personnelles de RegChat.
                 </p>
               </div>
 
@@ -287,8 +287,8 @@ const SignupPage = () => {
       <footer className="bg-surface-container-highest dark:bg-surface-dim border-t border-outline-variant dark:border-outline mt-xl">
         <div className="flex flex-col md:flex-row justify-between items-center px-xl py-lg w-full max-w-[1200px] mx-auto gap-md">
           <div className="flex flex-col gap-xs items-center md:items-start">
-            <span className="font-label-bold text-label-bold text-primary">GOUVERNEMENT DU BÉNIN</span>
-            <p className="font-caption text-caption text-on-surface-variant">© 2024 Gouvernement de la République du Bénin - Urbanisme &amp; Habitat</p>
+            <span className="font-label-bold text-label-bold text-primary">RegChat</span>
+            <p className="font-caption text-caption text-on-surface-variant">© 2026 RegChat · Outil d'aide à la décision, sans valeur d'avis juridique</p>
           </div>
 
           <div className="flex gap-lg">

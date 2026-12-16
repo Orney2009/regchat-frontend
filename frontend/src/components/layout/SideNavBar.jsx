@@ -64,7 +64,7 @@ export const SideNavContent = ({ activeLabel = null, onNavigate = () => {} }) =>
       <Link className="block px-6 mb-10" onClick={onNavigate} to="/">
         <div className="flex items-center gap-3 mb-2">
           <img
-            alt="Government Seal"
+            alt=""
             className="w-8 h-8 rounded-sm object-cover"
             src={logo}
           />
