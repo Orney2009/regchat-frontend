@@ -23,7 +23,7 @@ const footerLinks = ["Mentions Légales", "Confidentialité", "Contact"];
 
 const LoginPage = () => {
   const navigate = useNavigate();
-  const { signIn, isSupabaseEnabled, isAuthenticated } = useAuth();
+  const { signIn, isSupabaseEnabled, isAuthenticated, isLoading } = useAuth();
   const [form, setForm] = useState({
     email: "",
     password: "",
@@ -75,6 +75,10 @@ const LoginPage = () => {
       setIsSubmitting(false);
     }
   };
+
+  if (isLoading) {
+    return null;
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/chat" replace />;

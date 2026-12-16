@@ -8,7 +8,7 @@ const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
 const logInAsAlice = async ({ remember }) => {
   installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
   const user = await renderApp("/login");
-  const checkbox = screen.getByRole("checkbox", { name: "Se souvenir de moi" });
+  const checkbox = await screen.findByRole("checkbox", { name: "Se souvenir de moi" });
   if (checkbox.checked !== remember) {
     await user.click(checkbox);
   }
@@ -34,7 +34,7 @@ describe("Se souvenir de moi", () => {
     installFakeSupabase();
     await renderApp("/login");
 
-    expect(screen.getByRole("checkbox", { name: "Se souvenir de moi" })).toBeChecked();
+    expect(await screen.findByRole("checkbox", { name: "Se souvenir de moi" })).toBeChecked();
   });
 
   it("coché : la session survit à la fermeture du navigateur", async () => {

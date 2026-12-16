@@ -22,7 +22,7 @@ export const renderApp = async (path = "/login") => {
 };
 
 export const logIn = async (user, { email, password }) => {
-  await user.type(screen.getByLabelText("Adresse Email"), email);
+  await user.type(await screen.findByLabelText("Adresse Email"), email);
   await user.type(screen.getByLabelText("Mot de passe"), password);
   await user.click(screen.getByRole("button", { name: /se connecter/i }));
 };

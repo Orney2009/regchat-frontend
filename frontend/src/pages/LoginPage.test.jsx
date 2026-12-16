@@ -57,6 +57,7 @@ describe("Contenu de la page de connexion", () => {
   it("ne se présente pas comme un service de l'État", async () => {
     installFakeSupabase();
     await renderApp();
+    await screen.findByRole("heading", { name: "Connexion" });
 
     expect(screen.queryByText(/gouvernement|portail national/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/urbanassist|urbanplan/i)).not.toBeInTheDocument();
@@ -67,6 +68,7 @@ describe("Contenu de la page de connexion", () => {
   it("ne propose pas de lien de réinitialisation qui ne mène nulle part", async () => {
     installFakeSupabase();
     await renderApp();
+    await screen.findByRole("heading", { name: "Connexion" });
 
     expect(screen.queryByRole("link", { name: /mot de passe oublié/i })).not.toBeInTheDocument();
   });

@@ -23,6 +23,15 @@ describe("Session ouverte", () => {
     expect(screen.queryByRole("heading", { name: "Connexion" })).not.toBeInTheDocument();
   });
 
+  it("ne montre pas le formulaire de connexion pendant le chargement de la session", async () => {
+    await logInAsAlice();
+
+    await renderApp("/login");
+
+    expect(screen.queryByRole("heading", { name: "Connexion" })).not.toBeInTheDocument();
+    expect(await chatInput()).toBeInTheDocument();
+  });
+
   it("affiche l'utilisateur connecté et un bouton de déconnexion dans le chat", async () => {
     await logInAsAlice();
 
