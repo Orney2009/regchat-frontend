@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { installFakeSupabase } from "./test/fakeSupabase";
-import { chatInput, logInAsAlice, renderApp } from "./test/renderApp";
+import { ALICE, chatInput, logIn, logInAsAlice, renderApp } from "./test/renderApp";
 
 // Fermer le navigateur perd le sessionStorage de l'onglet, pas le localStorage.
 const closeBrowser = () => window.sessionStorage.clear();
@@ -70,5 +70,65 @@ describe("Se souvenir de moi", () => {
     closeBrowser();
 
     await expectLoggedOut();
+  });
+});
+
+const BOB = { email: "bob@exemple.bj", password: "motdepasse-bob" };
+
+// Chaque onglet a son propre sessionStorage ; le localStorage est commun.
+const leaveTab = () => {
+  const tabStorage = { ...window.sessionStorage };
+  window.sessionStorage.clear();
+  return tabStorage;
+};
+
+const returnToTab = (tabStorage) => {
+  window.sessionStorage.clear();
+  for (const [key, value] of Object.entries(tabStorage)) {
+    window.sessionStorage.setItem(key, value);
+  }
+};
+
+describe("Se souvenir de moi, avec plusieurs onglets", () => {
+  it("une connexion durable dans un autre onglet ne remplace pas la session de cet onglet", async () => {
+    await logInAsAlice({ remember: false });
+    const aliceTab = leaveTab();
+
+    installFakeSupabase({ accounts: { [ALICE.email]: ALICE, [BOB.email]: BOB } });
+    const user = await renderApp("/login");
+    await logIn(user, BOB);
+    await chatInput();
+
+    returnToTab(aliceTab);
+    await renderApp("/chat");
+
+    const sidebar = screen.getByRole("complementary");
+    expect(await within(sidebar).findByText(ALICE.email)).toBeInTheDocument();
+  });
+
+  it("se déconnecter dans un onglet temporaire laisse la session durable des autres onglets", async () => {
+    await logInAsAlice({ remember: false });
+    const aliceTab = leaveTab();
+
+    installFakeSupabase({ accounts: { [ALICE.email]: ALICE, [BOB.email]: BOB } });
+    const user = await renderApp("/login");
+    await logIn(user, BOB);
+    await chatInput();
+    leaveTab();
+
+    returnToTab(aliceTab);
+    const aliceUser = await renderApp("/chat");
+    await aliceUser.click(
+      await within(screen.getByRole("complementary")).findByRole("button", {
+        name: "Se déconnecter",
+      }),
+    );
+    await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" });
+
+    leaveTab();
+    await renderApp("/chat");
+    expect(
+      await within(screen.getByRole("complementary")).findByText(BOB.email),
+    ).toBeInTheDocument();
   });
 });
