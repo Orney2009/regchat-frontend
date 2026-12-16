@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import {
+  AuthAlert,
+  authLinkClassName,
+  authSubmitClassName,
+} from "../components/auth/AuthCard";
 import HomeTopNav from "../components/sections/home/HomeTopNav";
 import { useAuth } from "../context/AuthContext";
 import { toLoginErrorMessage } from "../utils/authErrors";
@@ -139,14 +144,7 @@ const LoginPage = () => {
                 </div>
 
                 <form className="space-y-lg" onSubmit={handleSubmit}>
-                  {errorMessage ? (
-                    <div
-                      className="rounded-lg border border-error/20 bg-error-container px-md py-sm text-sm text-on-error-container"
-                      role="alert"
-                    >
-                      {errorMessage}
-                    </div>
-                  ) : null}
+                  {errorMessage ? <AuthAlert>{errorMessage}</AuthAlert> : null}
 
                   <div className="space-y-xs">
                     <label
@@ -231,16 +229,13 @@ const LoginPage = () => {
                         Se souvenir de moi
                       </label>
                     </div>
-                    <Link
-                      className="font-body-md text-body-md text-secondary hover:underline"
-                      to="/mot-de-passe-oublie"
-                    >
+                    <Link className={authLinkClassName} to="/mot-de-passe-oublie">
                       Mot de passe oublié ?
                     </Link>
                   </div>
 
                   <button
-                    className="flex w-full items-center justify-center gap-sm rounded-lg bg-primary py-md font-label-bold text-label-bold text-on-primary shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                    className={authSubmitClassName}
                     disabled={isSubmitting}
                     type="submit"
                   >
