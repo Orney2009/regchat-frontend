@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState } from "react";
-
-const ChatContext = createContext(null);
+import { useState } from "react";
+import { ChatContext } from "./useChat";
 
 export const ChatProvider = ({ children }) => {
   const [messages, setMessages] = useState([]);
@@ -29,11 +28,3 @@ export const ChatProvider = ({ children }) => {
     </ChatContext.Provider>
   );
 };
-
-export const useChat = () => {
-  const ctx = useContext(ChatContext);
-  if (!ctx) throw new Error("useChat must be used within ChatProvider");
-  return ctx;
-};
-
-export default ChatContext;

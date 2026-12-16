@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import HomeTopNav from "../components/sections/home/HomeTopNav";
 import { MIN_PASSWORD_LENGTH } from "../config/authRules";
 

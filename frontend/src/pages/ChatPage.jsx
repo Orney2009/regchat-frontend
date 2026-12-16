@@ -3,9 +3,9 @@ import PageLayout from "../components/layout/PageLayout";
 import ChatArea from "../components/sections/ChatArea";
 import ChatInput from "../components/ui/ChatInput";
 import Badge from "../components/ui/Badge";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { sendChatMessage } from "../utils/chatService";
-import { useChat } from "../context/ChatContext";
+import { useChat } from "../context/useChat";
 
 const ChatPage = () => {
   const { isAuthenticated } = useAuth();

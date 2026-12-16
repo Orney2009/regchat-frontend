@@ -1,8 +1,8 @@
 import Button from "../ui/Button";
 import logo from "../../assets/logo.png";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
-import { useChat } from "../../context/ChatContext";
+import { useAuth } from "../../context/useAuth";
+import { useChat } from "../../context/useChat";
 import { useLogout } from "../../hooks/useLogout";
 
 const NavItem = ({ icon, label, active = false, onClick = () => {} }) => {

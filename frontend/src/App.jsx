@@ -8,7 +8,8 @@ import LoginPage from "./pages/LoginPage";
 import NewPasswordPage from "./pages/NewPasswordPage";
 import RegulationsPage from "./pages/RegulationsPage";
 import SignupPage from "./pages/SignupPage";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./context/useAuth";
 import { ChatProvider } from "./context/ChatContext";
 
 const NEW_PASSWORD_PATH = "/nouveau-mot-de-passe";

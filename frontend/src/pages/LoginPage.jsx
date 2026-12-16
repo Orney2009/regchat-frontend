@@ -6,7 +6,7 @@ import {
   authSubmitClassName,
 } from "../components/auth/AuthCard";
 import HomeTopNav from "../components/sections/home/HomeTopNav";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { toLoginErrorMessage } from "../utils/authErrors";
 
 const loginHighlights = [

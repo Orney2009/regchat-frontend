@@ -9,7 +9,7 @@ import AuthCard, {
   authSubmitClassName,
 } from "../components/auth/AuthCard";
 import { MIN_PASSWORD_LENGTH } from "../config/authRules";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { isPasswordInputError, toPasswordUpdateErrorMessage } from "../utils/authErrors";
 
 const NewPasswordPage = () => {
