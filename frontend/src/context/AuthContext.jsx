@@ -82,7 +82,7 @@ export const AuthProvider = ({ children }) => {
 
       return data;
     },
-    async signIn({ email, password, remember = true }) {
+    async signIn({ email, password, remember }) {
       if (!supabase) {
         throw new Error("Supabase is not configured");
       }

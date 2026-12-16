@@ -39,7 +39,7 @@ const json = (status, body) =>
 
 /**
  * Remplace le réseau (fetch global) par un faux serveur Supabase Auth.
- * `accounts` : { [email]: { password, id?, confirmed? } }.
+ * `accounts` : { [email]: { password, confirmed? } }.
  * `logoutStatus` : code HTTP renvoyé par /logout (204 par défaut).
  * `signInFailure` : si vrai, la connexion échoue sur une erreur serveur inattendue.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
@@ -55,7 +55,7 @@ export const installFakeSupabase = ({
   const fetchMock = vi.fn(async (input, init = {}) => {
     const url = new URL(typeof input === "string" ? input : input.url);
     const body = init.body ? JSON.parse(init.body) : null;
-    requests.push({ method: init.method ?? "GET", path: url.pathname, query: url.search, body });
+    requests.push({ path: url.pathname, body });
 
     if (url.origin !== SUPABASE_URL) {
       throw new Error(`Appel réseau inattendu : ${url.href}`);
@@ -83,7 +83,7 @@ export const installFakeSupabase = ({
           msg: "Email not confirmed",
         });
       }
-      return json(200, buildSession({ id: account.id ?? `id-${body.email}`, email: body.email }));
+      return json(200, buildSession({ id: `id-${body.email}`, email: body.email }));
     }
 
     if (url.pathname === "/auth/v1/logout") {
