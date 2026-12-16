@@ -46,9 +46,8 @@ const LoginPage = () => {
     setErrorMessage("");
 
     if (!isSupabaseEnabled) {
-      setErrorMessage(
-        "Configuration Supabase manquante. Ajoutez VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY.",
-      );
+      console.error("Supabase non configuré : VITE_SUPABASE_URL et VITE_SUPABASE_ANON_KEY requis.");
+      setErrorMessage("Connexion indisponible pour le moment. Réessayez plus tard.");
       return;
     }
 

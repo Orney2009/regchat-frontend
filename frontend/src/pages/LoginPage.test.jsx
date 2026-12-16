@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { installFakeSupabase } from "../test/fakeSupabase";
 import { chatInput, logIn, renderApp } from "../test/renderApp";
 
@@ -50,6 +50,20 @@ describe("Erreurs de connexion", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Service de connexion injoignable. Vérifiez votre connexion internet et réessayez.",
     );
+  });
+});
+
+describe("Connexion sans Supabase configuré", () => {
+  it("affiche un message générique, sans détail de configuration", async () => {
+    vi.stubEnv("VITE_SUPABASE_URL", "");
+    installFakeSupabase();
+    const user = await renderApp();
+
+    await logIn(user, ALICE);
+
+    const alert = await screen.findByRole("alert");
+    expect(alert).toHaveTextContent("Connexion indisponible pour le moment. Réessayez plus tard.");
+    expect(alert).not.toHaveTextContent(/VITE_|supabase/i);
   });
 });
 
