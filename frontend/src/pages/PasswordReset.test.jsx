@@ -1,13 +1,13 @@
 import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { AUTH_STORAGE_KEY } from "../config/authStorage";
 import {
   EXPIRED_RECOVERY_LINK_HASH,
   installFakeSupabase,
   recoveryLinkHash,
 } from "../test/fakeSupabase";
-import { chatInput, logIn, renderApp } from "../test/renderApp";
+import { ALICE, chatInput, logIn, renderApp } from "../test/renderApp";
 
-const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
 const BOB = { email: "bob@exemple.bj", password: "motdepasse-bob" };
 
 const openRecoveryLink = (hash) => {
@@ -40,7 +40,7 @@ describe("Demande de réinitialisation", () => {
     installFakeSupabase();
     const user = await renderApp("/login");
 
-    await user.click(screen.getByRole("link", { name: "Mot de passe oublié ?" }));
+    await user.click(await screen.findByRole("link", { name: "Mot de passe oublié ?" }));
 
     expect(
       screen.getByRole("heading", { name: "Mot de passe oublié" }),
@@ -264,9 +264,8 @@ describe("Nouveau mot de passe", () => {
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
     await screen.findByLabelText("Nouveau mot de passe");
 
-    const key = Object.keys(window.localStorage).find((k) => k.endsWith("-auth-token"));
-    const stored = JSON.parse(window.localStorage.getItem(key));
-    window.localStorage.setItem(key, JSON.stringify({ ...stored, expires_at: 1 }));
+    const stored = JSON.parse(window.localStorage.getItem(AUTH_STORAGE_KEY));
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...stored, expires_at: 1 }));
     const { requests } = installFakeSupabase({ unreachable: true });
     // auth-js réessaie le rafraîchissement pendant ~30 s avant d'émettre une
     // session vide : on fait passer ce temps.
