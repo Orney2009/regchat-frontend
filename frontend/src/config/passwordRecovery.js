@@ -1,8 +1,18 @@
-let status = "idle";
+// Le fragment du lien disparaît dès que Supabase l'a lu : sans cette trace,
+// recharger la page avant d'avoir choisi le mot de passe ferait croire à un
+// lien invalide alors que la session de récupération est toujours ouverte.
+const STORAGE_KEY = "regchat.auth.passwordRecovery";
+
+let status = window.sessionStorage.getItem(STORAGE_KEY) === "active" ? "active" : "idle";
 const listeners = new Set();
 
 const setStatus = (next) => {
   status = next;
+  if (next === "active") {
+    window.sessionStorage.setItem(STORAGE_KEY, next);
+  } else {
+    window.sessionStorage.removeItem(STORAGE_KEY);
+  }
   listeners.forEach((listener) => listener());
 };
 
