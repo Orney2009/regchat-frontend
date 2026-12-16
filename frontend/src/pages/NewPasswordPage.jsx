@@ -48,86 +48,93 @@ const NewPasswordPage = () => {
     }
   };
 
-  if (isDone) {
-    return (
-      <AuthCard title="Nouveau mot de passe">
-        <AuthNotice>
-          Votre mot de passe a été modifié. Vous êtes connecté avec ce nouveau mot de passe.
-        </AuthNotice>
-        <Link className={`${authSubmitClassName} mt-lg`} to="/chat">
-          ACCÉDER AU CHAT
-        </Link>
-      </AuthCard>
-    );
-  }
-
   // Supabase émet USER_UPDATED, qui clôt la récupération, avant que
   // updatePassword ne rende la main : le formulaire reste affiché jusque-là.
-  if (passwordRecoveryStatus !== "active" && !isSubmitting) {
-    const isLinkChecked = !isLoading && passwordRecoveryStatus === "idle";
-    return (
-      <AuthCard title="Nouveau mot de passe">
-        {isLinkChecked ? (
-          <div className="space-y-lg">
-            <p className="font-body-md text-body-md text-on-surface">
-              Ce lien de réinitialisation est invalide ou a expiré.
-            </p>
-            <p className="font-body-md text-body-md text-on-surface-variant">
-              Ouvrez le dernier lien reçu par e-mail, ou demandez-en un nouveau.
-            </p>
-            <Link className={authLinkClassName} to="/mot-de-passe-oublie">
-              Demander un nouveau lien
-            </Link>
-          </div>
-        ) : (
-          <p className="font-body-md text-body-md text-on-surface-variant">
-            Vérification du lien…
-          </p>
-        )}
-      </AuthCard>
-    );
-  }
+  const step = isDone
+    ? "done"
+    : passwordRecoveryStatus === "active" || isSubmitting
+      ? "form"
+      : isLoading || passwordRecoveryStatus === "checking"
+        ? "checking"
+        : "invalid";
 
   return (
     <AuthCard
       title="Nouveau mot de passe"
-      subtitle={`Choisissez un mot de passe d'au moins ${MIN_PASSWORD_LENGTH} caractères.`}
+      subtitle={
+        step === "form"
+          ? `Choisissez un mot de passe d'au moins ${MIN_PASSWORD_LENGTH} caractères.`
+          : undefined
+      }
     >
-      <form className="space-y-lg" noValidate onSubmit={handleSubmit}>
-        {errorMessage ? <AuthAlert>{errorMessage}</AuthAlert> : null}
+      {step === "done" ? (
+        <>
+          <AuthNotice>
+            Votre mot de passe a été modifié. Vous êtes connecté avec ce nouveau mot de passe.
+          </AuthNotice>
+          <Link className={`${authSubmitClassName} mt-lg`} to="/chat">
+            ACCÉDER AU CHAT
+          </Link>
+        </>
+      ) : null}
 
-        <div className="space-y-xs">
-          <label className={authLabelClassName} htmlFor="password">
-            Nouveau mot de passe
-          </label>
-          <input
-            autoComplete="new-password"
-            className={authInputClassName}
-            id="password"
-            onChange={updateField("password")}
-            type="password"
-            value={form.password}
-          />
+      {step === "checking" ? (
+        <p className="font-body-md text-body-md text-on-surface-variant">
+          Vérification du lien…
+        </p>
+      ) : null}
+
+      {step === "invalid" ? (
+        <div className="space-y-lg">
+          <p className="font-body-md text-body-md text-on-surface">
+            Ce lien de réinitialisation est invalide ou a expiré.
+          </p>
+          <p className="font-body-md text-body-md text-on-surface-variant">
+            Ouvrez le dernier lien reçu par e-mail, ou demandez-en un nouveau.
+          </p>
+          <Link className={authLinkClassName} to="/mot-de-passe-oublie">
+            Demander un nouveau lien
+          </Link>
         </div>
+      ) : null}
 
-        <div className="space-y-xs">
-          <label className={authLabelClassName} htmlFor="confirmPassword">
-            Confirmer le mot de passe
-          </label>
-          <input
-            autoComplete="new-password"
-            className={authInputClassName}
-            id="confirmPassword"
-            onChange={updateField("confirmPassword")}
-            type="password"
-            value={form.confirmPassword}
-          />
-        </div>
+      {step === "form" ? (
+        <form className="space-y-lg" noValidate onSubmit={handleSubmit}>
+          {errorMessage ? <AuthAlert>{errorMessage}</AuthAlert> : null}
 
-        <button className={authSubmitClassName} disabled={isSubmitting} type="submit">
-          {isSubmitting ? "ENREGISTREMENT..." : "ENREGISTRER"}
-        </button>
-      </form>
+          <div className="space-y-xs">
+            <label className={authLabelClassName} htmlFor="password">
+              Nouveau mot de passe
+            </label>
+            <input
+              autoComplete="new-password"
+              className={authInputClassName}
+              id="password"
+              onChange={updateField("password")}
+              type="password"
+              value={form.password}
+            />
+          </div>
+
+          <div className="space-y-xs">
+            <label className={authLabelClassName} htmlFor="confirmPassword">
+              Confirmer le mot de passe
+            </label>
+            <input
+              autoComplete="new-password"
+              className={authInputClassName}
+              id="confirmPassword"
+              onChange={updateField("confirmPassword")}
+              type="password"
+              value={form.confirmPassword}
+            />
+          </div>
+
+          <button className={authSubmitClassName} disabled={isSubmitting} type="submit">
+            {isSubmitting ? "ENREGISTREMENT..." : "ENREGISTRER"}
+          </button>
+        </form>
+      ) : null}
     </AuthCard>
   );
 };
