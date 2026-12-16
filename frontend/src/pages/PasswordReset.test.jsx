@@ -1,4 +1,4 @@
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   EXPIRED_RECOVERY_LINK_HASH,
@@ -54,8 +54,10 @@ describe("Demande de réinitialisation", () => {
     await user.type(screen.getByLabelText("Adresse Email"), "  Alice@Exemple.bj ");
     await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Si un compte existe pour alice@exemple.bj, un e-mail contenant un lien de réinitialisation vient d'être envoyé.",
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Si un compte existe pour alice@exemple.bj, un e-mail contenant un lien de réinitialisation vient d'être envoyé.",
+      ),
     );
     const recover = requests.find((r) => r.path === "/auth/v1/recover");
     expect(recover.body.email).toBe(ALICE.email);
@@ -71,8 +73,10 @@ describe("Demande de réinitialisation", () => {
     await user.type(screen.getByLabelText("Adresse Email"), "inconnu@exemple.bj");
     await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Si un compte existe pour inconnu@exemple.bj, un e-mail contenant un lien de réinitialisation vient d'être envoyé.",
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent(
+        "Si un compte existe pour inconnu@exemple.bj, un e-mail contenant un lien de réinitialisation vient d'être envoyé.",
+      ),
     );
   });
 
@@ -167,8 +171,8 @@ describe("Nouveau mot de passe", () => {
 
     await chooseNewPassword(user, "nouveau-secret-42");
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      "Votre mot de passe a été modifié.",
+    await waitFor(() =>
+      expect(screen.getByRole("status")).toHaveTextContent("Votre mot de passe a été modifié."),
     );
 
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
@@ -202,8 +206,14 @@ describe("Nouveau mot de passe", () => {
     installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } }, latencyMs: 200 });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Vérification du lien…");
-    expect(await screen.findByLabelText("Nouveau mot de passe")).toBeInTheDocument();
+    const announcements = await screen.findByRole("status");
+    expect(announcements).toHaveTextContent("Vérification du lien…");
+    await screen.findByLabelText("Nouveau mot de passe");
+
+    // Une zone live insérée déjà remplie n'est pas toujours lue : la même zone
+    // doit rester en place et seul son texte change.
+    expect(announcements).toBeInTheDocument();
+    expect(announcements).toHaveTextContent("");
   });
 
   it("n'affiche jamais « lien invalide » après un changement réussi", async () => {
@@ -213,7 +223,7 @@ describe("Nouveau mot de passe", () => {
     const display = recordDisplayedTexts();
 
     await chooseNewPassword(user, "nouveau-secret-42");
-    await screen.findByRole("status");
+    await screen.findByText(/votre mot de passe a été modifié/i);
 
     display.stop();
     expect(display.everShown(INVALID_LINK)).toBe(false);

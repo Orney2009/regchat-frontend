@@ -49,16 +49,21 @@ const ForgotPasswordPage = () => {
       title="Mot de passe oublié"
       subtitle="Indiquez l'adresse de votre compte : nous vous enverrons un lien pour choisir un nouveau mot de passe."
     >
-      <form className="space-y-lg" noValidate onSubmit={handleSubmit}>
-        {errorMessage ? <AuthAlert id="email-error">{errorMessage}</AuthAlert> : null}
+      {/* Zone présente avant l'envoi : une zone live insérée déjà remplie
+          n'est pas toujours lue par les lecteurs d'écran. */}
+      <div className={sentTo ? "mb-lg" : undefined} role="status">
         {sentTo ? (
           // Même message que le compte existe ou non : la page ne doit pas
           // permettre de savoir quelles adresses sont inscrites.
-          <AuthNotice>
+          <AuthNotice announce={false}>
             Si un compte existe pour {sentTo}, un e-mail contenant un lien de
             réinitialisation vient d'être envoyé.
           </AuthNotice>
         ) : null}
+      </div>
+
+      <form className="space-y-lg" noValidate onSubmit={handleSubmit}>
+        {errorMessage ? <AuthAlert id="email-error">{errorMessage}</AuthAlert> : null}
 
         <div className="space-y-xs">
           <label className={authLabelClassName} htmlFor="email">

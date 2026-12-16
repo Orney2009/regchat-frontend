@@ -57,10 +57,11 @@ export const AuthAlert = ({ id, children }) => (
   </div>
 );
 
-export const AuthNotice = ({ children }) => (
+/** Encadré de confirmation ; `announce={false}` quand il est déjà dans une zone `role="status"`. */
+export const AuthNotice = ({ announce = true, children }) => (
   <div
     className="rounded-lg border border-secondary/30 bg-secondary/5 px-md py-sm text-sm text-on-surface"
-    role="status"
+    role={announce ? "status" : undefined}
   >
     {children}
   </div>

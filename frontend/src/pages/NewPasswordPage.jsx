@@ -87,21 +87,23 @@ const NewPasswordPage = () => {
           : undefined
       }
     >
-      {step === "done" ? (
-        <>
-          <AuthNotice>
+      {/* Zone d'annonce présente dans tous les états : une zone live insérée
+          déjà remplie n'est pas toujours lue par les lecteurs d'écran. */}
+      <div role="status">
+        {step === "checking" ? (
+          <p className="font-body-md text-body-md text-on-surface-variant">Vérification du lien…</p>
+        ) : null}
+        {step === "done" ? (
+          <AuthNotice announce={false}>
             Votre mot de passe a été modifié. Vous êtes connecté avec ce nouveau mot de passe.
           </AuthNotice>
-          <Link className={`${authSubmitClassName} mt-lg`} to="/chat">
-            ACCÉDER AU CHAT
-          </Link>
-        </>
-      ) : null}
+        ) : null}
+      </div>
 
-      {step === "checking" ? (
-        <p className="font-body-md text-body-md text-on-surface-variant" role="status">
-          Vérification du lien…
-        </p>
+      {step === "done" ? (
+        <Link className={`${authSubmitClassName} mt-lg`} to="/chat">
+          ACCÉDER AU CHAT
+        </Link>
       ) : null}
 
       {step === "invalid" ? (
