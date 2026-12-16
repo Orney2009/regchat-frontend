@@ -73,6 +73,22 @@ describe("Déconnexion", () => {
   });
 });
 
+describe("Double clic sur « Se déconnecter »", () => {
+  it("ne ferme la session qu'une fois", async () => {
+    const { requests } = await logInAsAlice();
+    const user = await renderApp("/chat");
+
+    await user.dblClick(
+      await within(screen.getByRole("complementary")).findByRole("button", {
+        name: "Se déconnecter",
+      }),
+    );
+    await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" });
+
+    expect(requests.filter((r) => r.path === "/auth/v1/logout")).toHaveLength(1);
+  });
+});
+
 describe("Déconnexion quand le serveur d'authentification est en panne", () => {
   it("ferme quand même la session sur cet appareil", async () => {
     await logInAsAlice({ logoutStatus: 500 });

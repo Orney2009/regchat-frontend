@@ -32,7 +32,7 @@ const NavItem = ({ icon, label, active = false, onClick = () => {} }) => {
 const SideNavBar = ({ activeLabel = null }) => {
   const navigate = useNavigate();
   const { resetConversation } = useChat();
-  const { user } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const logout = useLogout();
 
   const handleNewConsultation = () => {
@@ -111,7 +111,7 @@ const SideNavBar = ({ activeLabel = null }) => {
         </div>
 
         <div className="pt-6 border-t border-stone-200 dark:border-stone-800 px-4 space-y-3 normal-case tracking-normal">
-          {user ? (
+          {isAuthenticated ? (
             <>
               <p className="text-stone-600 dark:text-stone-400 truncate" title={user.email}>
                 {user.email}
