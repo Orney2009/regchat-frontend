@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import AuthCard, {
   AuthAlert,
@@ -13,30 +13,8 @@ import { toPasswordUpdateErrorMessage } from "../utils/authErrors";
 
 const MIN_PASSWORD_LENGTH = 8;
 
-/**
- * Attend que Supabase ait lu le lien de réinitialisation présent dans l'URL.
- * Le client émet PASSWORD_RECOVERY dans un setTimeout(0) planifié juste avant
- * la fin de son initialisation (auth-js 2.105), donc après que `isLoading`
- * est passé à false : sans ce délai, la page afficherait brièvement
- * « lien invalide » à quelqu'un dont le lien est valide.
- */
-const useRecoveryLinkChecked = (isLoading) => {
-  const [isChecked, setIsChecked] = useState(false);
-
-  useEffect(() => {
-    if (isLoading) {
-      return undefined;
-    }
-    const timer = setTimeout(() => setIsChecked(true), 0);
-    return () => clearTimeout(timer);
-  }, [isLoading]);
-
-  return isChecked;
-};
-
 const NewPasswordPage = () => {
-  const { isLoading, isPasswordRecovery, updatePassword } = useAuth();
-  const isLinkChecked = useRecoveryLinkChecked(isLoading);
+  const { isLoading, passwordRecoveryStatus, updatePassword } = useAuth();
   const [form, setForm] = useState({ password: "", confirmPassword: "" });
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -86,7 +64,8 @@ const NewPasswordPage = () => {
 
   // Supabase émet USER_UPDATED, qui clôt la récupération, avant que
   // updatePassword ne rende la main : le formulaire reste affiché jusque-là.
-  if (!isPasswordRecovery && !isSubmitting) {
+  if (passwordRecoveryStatus !== "active" && !isSubmitting) {
+    const isLinkChecked = !isLoading && passwordRecoveryStatus === "idle";
     return (
       <AuthCard title="Nouveau mot de passe">
         {isLinkChecked ? (

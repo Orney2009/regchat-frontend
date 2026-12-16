@@ -1,10 +1,10 @@
 import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { clearStoredSession, setRememberSession, storedAccessToken } from "../config/authStorage";
 import {
-  isPasswordRecoveryPending,
+  getPasswordRecoveryStatus,
   subscribeToPasswordRecovery,
-  supabase,
-} from "../config/supabaseClient";
+} from "../config/passwordRecovery";
+import { supabase } from "../config/supabaseClient";
 
 const AuthContext = createContext(null);
 
@@ -12,9 +12,9 @@ export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(Boolean(supabase));
-  const isPasswordRecovery = useSyncExternalStore(
+  const passwordRecoveryStatus = useSyncExternalStore(
     subscribeToPasswordRecovery,
-    isPasswordRecoveryPending,
+    getPasswordRecoveryStatus,
   );
 
   useEffect(() => {
@@ -77,7 +77,7 @@ export const AuthProvider = ({ children }) => {
     isSupabaseEnabled: Boolean(supabase),
     isAuthenticated: Boolean(session?.access_token),
     isGuestMode: !session,
-    isPasswordRecovery,
+    passwordRecoveryStatus,
     async signUp({ email, password, metadata = {} }) {
       if (!supabase) {
         throw new Error("Supabase is not configured");

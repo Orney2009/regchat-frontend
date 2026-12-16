@@ -117,6 +117,17 @@ describe("Nouveau mot de passe", () => {
     expect(await chatInput()).toBeInTheDocument();
   });
 
+  it("n'affiche jamais « lien invalide » à l'ouverture d'un lien valide", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const display = recordDisplayedTexts();
+
+    await openRecoveryLink(recoveryLinkHash(ALICE.email));
+    await screen.findByLabelText("Nouveau mot de passe");
+
+    display.stop();
+    expect(display.everShown(INVALID_LINK)).toBe(false);
+  });
+
   it("n'affiche jamais « lien invalide » après un changement réussi", async () => {
     installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
