@@ -5,7 +5,7 @@ const SUPABASE_URL = "http://supabase.test";
 const toBase64Url = (value) =>
   btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
 
-const buildSession = (user) => {
+export const buildSession = (user) => {
   const expiresAt = Math.floor(Date.now() / 1000) + 3600;
   const accessToken = [
     toBase64Url({ alg: "HS256", typ: "JWT" }),

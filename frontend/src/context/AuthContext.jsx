@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
-import { clearStoredSession, setRememberSession } from "../config/authStorage";
+import { clearStoredSession, setRememberSession, storedAccessToken } from "../config/authStorage";
 import { supabase } from "../config/supabaseClient";
 
 const AuthContext = createContext(null);
@@ -45,6 +45,12 @@ export const AuthProvider = ({ children }) => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      // auth-js relaie aussi les changements des autres onglets, quel que soit
+      // le stockage choisi : un onglet temporaire et un onglet durable n'ont pas
+      // la même session. Seul ce que cet onglet a stocké fait foi.
+      if ((nextSession?.access_token ?? null) !== storedAccessToken()) {
+        return;
+      }
       setSession(nextSession);
       setUser(nextSession?.user ?? null);
       setIsLoading(false);

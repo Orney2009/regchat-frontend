@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { installFakeSupabase } from "./test/fakeSupabase";
+import { buildSession, installFakeSupabase } from "./test/fakeSupabase";
 import { ALICE, chatInput, logIn, logInAsAlice, renderApp } from "./test/renderApp";
 
 // Fermer le navigateur perd le sessionStorage de l'onglet, pas le localStorage.
@@ -131,4 +131,32 @@ describe("Se souvenir de moi, avec plusieurs onglets", () => {
       await within(screen.getByRole("complementary")).findByText(BOB.email),
     ).toBeInTheDocument();
   });
+
+  it("une connexion annoncée par un autre onglet ne change pas l'utilisateur d'un onglet temporaire", async () => {
+    await logInAsAlice({ remember: false });
+
+    await broadcastFromOtherTab("SIGNED_IN", buildSession({ id: "id-bob", email: BOB.email }));
+
+    const sidebar = screen.getByRole("complementary");
+    expect(within(sidebar).getByText(ALICE.email)).toBeInTheDocument();
+    expect(within(sidebar).queryByText(BOB.email)).not.toBeInTheDocument();
+  });
+
+  it("une déconnexion annoncée par un onglet temporaire ne déconnecte pas un onglet durable", async () => {
+    await logInAsAlice({ remember: true });
+
+    await broadcastFromOtherTab("SIGNED_OUT", null);
+
+    const sidebar = screen.getByRole("complementary");
+    expect(within(sidebar).getByText(ALICE.email)).toBeInTheDocument();
+  });
 });
+
+// auth-js annonce les changements de session aux autres onglets sur un
+// BroadcastChannel portant le nom de la clé de stockage.
+const broadcastFromOtherTab = async (event, session) => {
+  const otherTab = new BroadcastChannel("regchat.auth.session");
+  otherTab.postMessage({ event, session });
+  otherTab.close();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+};

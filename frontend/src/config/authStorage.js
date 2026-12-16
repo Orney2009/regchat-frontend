@@ -14,9 +14,9 @@ const preferredStorage = () =>
     : window.localStorage;
 
 /**
- * Choisit où la prochaine session sera conservée : `true` dans le localStorage
- * (survit à la fermeture du navigateur), `false` dans le sessionStorage (onglet).
- * À appeler avant la connexion.
+ * Choisit, pour cet onglet, où la prochaine session sera conservée : `true` dans
+ * le localStorage (survit à la fermeture du navigateur), `false` dans le
+ * sessionStorage (onglet). À appeler avant la connexion.
  */
 export const setRememberSession = (remember) => {
   window.sessionStorage.setItem(PERSISTENCE_KEY, remember ? PERSIST_IN_BROWSER : PERSIST_IN_TAB);
@@ -38,6 +38,19 @@ export const authStorage = {
     preferredStorage().removeItem(key);
     window.sessionStorage.removeItem(key);
   },
+};
+
+/** Jeton d'accès de la session que cet onglet a conservée, ou `null`. */
+export const storedAccessToken = () => {
+  const raw = authStorage.getItem(AUTH_STORAGE_KEY);
+  if (!raw) {
+    return null;
+  }
+  try {
+    return JSON.parse(raw).access_token ?? null;
+  } catch {
+    return null;
+  }
 };
 
 /** Efface la session conservée sur cet appareil, sans passer par le serveur. */
