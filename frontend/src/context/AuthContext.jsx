@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from "react";
+import { setRememberSession } from "../config/authStorage";
 import { supabase } from "../config/supabaseClient";
 
 const AuthContext = createContext(null);
@@ -81,10 +82,12 @@ export const AuthProvider = ({ children }) => {
 
       return data;
     },
-    async signIn({ email, password }) {
+    async signIn({ email, password, remember = true }) {
       if (!supabase) {
         throw new Error("Supabase is not configured");
       }
+
+      setRememberSession(remember);
 
       const { data, error } = await supabase.auth.signInWithPassword({
         email,

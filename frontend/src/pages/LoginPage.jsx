@@ -65,6 +65,7 @@ const LoginPage = () => {
       await signIn({
         email: form.email.trim().toLowerCase(),
         password: form.password,
+        remember: form.remember,
       });
 
       navigate("/chat", { replace: true });
