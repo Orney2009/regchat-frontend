@@ -42,9 +42,10 @@ export const trackPasswordRecovery = (client, { linkInUrl }) => {
       setStatus("active", session.user.id);
     } else if (event === "USER_UPDATED" || event === "SIGNED_OUT") {
       setStatus("idle");
-    } else if (recoveringUserId && session && session.user.id !== recoveringUserId) {
+    } else if (recoveringUserId && session?.user.id !== recoveringUserId) {
       // Pas de remise à zéro sur tout SIGNED_IN : auth-js l'émet aussi en
-      // restaurant la session stockée, au rechargement de la page.
+      // restaurant la session stockée, au rechargement de la page. Une session
+      // absente (INITIAL_SESSION sans session) clôt aussi la récupération.
       setStatus("idle");
     }
   });

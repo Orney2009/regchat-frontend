@@ -247,6 +247,18 @@ describe("Nouveau mot de passe", () => {
     expect(await screen.findByLabelText("Nouveau mot de passe")).toBeInTheDocument();
   });
 
+  it("ne propose plus le formulaire si la session a disparu entre-temps", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    await openRecoveryLink(recoveryLinkHash(ALICE.email));
+    await screen.findByLabelText("Nouveau mot de passe");
+
+    window.localStorage.clear();
+    await renderApp("/nouveau-mot-de-passe");
+
+    expect(await screen.findByText(INVALID_LINK)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Nouveau mot de passe")).not.toBeInTheDocument();
+  });
+
   it("ne laisse pas un autre compte, connecté ensuite, changer son mot de passe par ce biais", async () => {
     installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE }, [BOB.email]: BOB } });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
