@@ -112,6 +112,18 @@ describe("Demande de réinitialisation", () => {
     );
   });
 
+  it("signale un échec d'envoi imprévu", async () => {
+    installFakeSupabase({ failingRequests: ["POST /auth/v1/recover"] });
+    const user = await renderApp("/mot-de-passe-oublie");
+
+    await user.type(screen.getByLabelText("Adresse Email"), ALICE.email);
+    await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "L'envoi du lien a échoué. Réessayez plus tard.",
+    );
+  });
+
   it("signale un service injoignable", async () => {
     installFakeSupabase({ unreachable: true });
     const user = await renderApp("/mot-de-passe-oublie");
@@ -229,6 +241,31 @@ describe("Nouveau mot de passe", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Le nouveau mot de passe doit être différent de l'ancien.",
+    );
+  });
+
+  it("relaie la politique de mot de passe du projet Supabase", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } }, minPasswordLength: 12 });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    await chooseNewPassword(user, "secret-dix");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Ce mot de passe est trop faible. Choisissez-en un plus long ou plus varié.",
+    );
+  });
+
+  it("propose un nouveau lien quand l'enregistrement échoue", async () => {
+    installFakeSupabase({
+      accounts: { [ALICE.email]: { ...ALICE } },
+      failingRequests: ["PUT /auth/v1/user"],
+    });
+    const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
+
+    await chooseNewPassword(user, "nouveau-secret-42");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "La modification a échoué. Demandez un nouveau lien et réessayez.",
     );
   });
 

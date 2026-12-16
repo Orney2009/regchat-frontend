@@ -76,6 +76,8 @@ const json = (status, body) =>
  * `logoutStatus` : code HTTP renvoyé par /logout (204 par défaut).
  * `signInFailure` : si vrai, la connexion échoue sur une erreur serveur inattendue.
  * `rateLimited` : Supabase refuse d'envoyer un nouvel e-mail de réinitialisation.
+ * `minPasswordLength` : politique de mot de passe du projet, plus stricte que l'interface.
+ * `failingRequests` : requêtes (« PUT /auth/v1/user ») qui échouent en erreur 500.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
 export const installFakeSupabase = ({
@@ -84,6 +86,8 @@ export const installFakeSupabase = ({
   logoutStatus = 204,
   signInFailure = false,
   rateLimited = false,
+  minPasswordLength = 6,
+  failingRequests = [],
 } = {}) => {
   const requests = [];
 
@@ -97,6 +101,9 @@ export const installFakeSupabase = ({
     }
     if (unreachable) {
       throw new TypeError("Failed to fetch");
+    }
+    if (failingRequests.includes(`${init.method ?? "GET"} ${url.pathname}`)) {
+      return json(500, { code: 500, error_code: "unexpected_failure", msg: "Internal error" });
     }
 
     if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
@@ -151,6 +158,14 @@ export const installFakeSupabase = ({
             code: 422,
             error_code: "same_password",
             msg: "New password should be different from the old password.",
+          });
+        }
+        if (body.password.length < minPasswordLength) {
+          return json(422, {
+            code: 422,
+            error_code: "weak_password",
+            msg: `Password should be at least ${minPasswordLength} characters.`,
+            weak_password: { reasons: ["length"] },
           });
         }
         account.password = body.password;
