@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import TopNavBar from "../components/layout/TopNavBar";
 import { useAuth } from "../context/AuthContext";
+import { toLoginErrorMessage } from "../utils/authErrors";
 
 const loginHighlights = [
   {
@@ -68,7 +69,7 @@ const LoginPage = () => {
 
       navigate("/chat", { replace: true });
     } catch (error) {
-      setErrorMessage(error?.message || "Erreur lors de la connexion.");
+      setErrorMessage(toLoginErrorMessage(error));
     } finally {
       setIsSubmitting(false);
     }
@@ -133,7 +134,10 @@ const LoginPage = () => {
 
                 <form className="space-y-lg" onSubmit={handleSubmit}>
                   {errorMessage ? (
-                    <div className="rounded-lg border border-error/20 bg-error-container px-md py-sm text-sm text-on-error-container">
+                    <div
+                      className="rounded-lg border border-error/20 bg-error-container px-md py-sm text-sm text-on-error-container"
+                      role="alert"
+                    >
                       {errorMessage}
                     </div>
                   ) : null}

@@ -37,3 +37,39 @@ describe("Connexion", () => {
     expect(requests.find((r) => r.path === "/auth/v1/token").body.email).toBe(ALICE.email);
   });
 });
+
+describe("Erreurs de connexion", () => {
+  it("signale en français des identifiants incorrects, sans quitter la page", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+    const user = await renderApp();
+
+    await logIn(user, { email: ALICE.email, password: "mauvais" });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "E-mail ou mot de passe incorrect.",
+    );
+    expect(screen.getByRole("heading", { name: "Connexion" })).toBeInTheDocument();
+  });
+
+  it("explique qu'un e-mail non confirmé doit l'être", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE, confirmed: false } } });
+    const user = await renderApp();
+
+    await logIn(user, ALICE);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Votre adresse e-mail n'est pas encore confirmée. Vérifiez votre boîte de réception.",
+    );
+  });
+
+  it("distingue un service injoignable d'un mauvais mot de passe", async () => {
+    installFakeSupabase({ unreachable: true });
+    const user = await renderApp();
+
+    await logIn(user, ALICE);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Service de connexion injoignable. Vérifiez votre connexion internet et réessayez.",
+    );
+  });
+});
