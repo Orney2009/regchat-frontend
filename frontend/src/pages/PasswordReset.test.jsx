@@ -1,5 +1,5 @@
 import { act, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   EXPIRED_RECOVERY_LINK_HASH,
   installFakeSupabase,
@@ -257,6 +257,30 @@ describe("Nouveau mot de passe", () => {
 
     expect(await screen.findByText(INVALID_LINK)).toBeInTheDocument();
     expect(screen.queryByLabelText("Nouveau mot de passe")).not.toBeInTheDocument();
+  });
+
+  it("garde le formulaire si le réseau coupe pendant le rafraîchissement de la session", async () => {
+    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    await openRecoveryLink(recoveryLinkHash(ALICE.email));
+    await screen.findByLabelText("Nouveau mot de passe");
+
+    const key = Object.keys(window.localStorage).find((k) => k.endsWith("-auth-token"));
+    const stored = JSON.parse(window.localStorage.getItem(key));
+    window.localStorage.setItem(key, JSON.stringify({ ...stored, expires_at: 1 }));
+    const { requests } = installFakeSupabase({ unreachable: true });
+    // auth-js réessaie le rafraîchissement pendant ~30 s avant d'émettre une
+    // session vide : on fait passer ce temps.
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
+    try {
+      await renderApp("/nouveau-mot-de-passe");
+      await act(() => vi.advanceTimersByTimeAsync(70_000));
+    } finally {
+      vi.useRealTimers();
+    }
+
+    expect(requests.some((r) => r.query.includes("refresh_token"))).toBe(true);
+    expect(await screen.findByLabelText("Nouveau mot de passe")).toBeInTheDocument();
+    expect(screen.queryByText(INVALID_LINK)).not.toBeInTheDocument();
   });
 
   it("ne laisse pas un autre compte, connecté ensuite, changer son mot de passe par ce biais", async () => {

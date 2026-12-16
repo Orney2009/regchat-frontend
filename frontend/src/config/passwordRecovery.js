@@ -42,10 +42,20 @@ export const trackPasswordRecovery = (client, { linkInUrl }) => {
       setStatus("active", session.user.id);
     } else if (event === "USER_UPDATED" || event === "SIGNED_OUT") {
       setStatus("idle");
-    } else if (recoveringUserId && session?.user.id !== recoveringUserId) {
+    } else if (recoveringUserId && !session) {
+      // INITIAL_SESSION arrive aussi sans session quand le rafraîchissement du
+      // jeton échoue faute de réseau, alors que la session stockée reste valable :
+      // on ne clôt que si Supabase confirme l'absence sans erreur. Différé, car
+      // appeler le client depuis ce callback bloque son verrou interne.
+      setTimeout(async () => {
+        const { data, error } = await client.auth.getSession();
+        if (!data.session && !error) {
+          setStatus("idle");
+        }
+      }, 0);
+    } else if (recoveringUserId && session.user.id !== recoveringUserId) {
       // Pas de remise à zéro sur tout SIGNED_IN : auth-js l'émet aussi en
-      // restaurant la session stockée, au rechargement de la page. Une session
-      // absente (INITIAL_SESSION sans session) clôt aussi la récupération.
+      // restaurant la session stockée, au rechargement de la page.
       setStatus("idle");
     }
   });
