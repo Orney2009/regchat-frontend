@@ -52,3 +52,21 @@ describe("Erreurs de connexion", () => {
     );
   });
 });
+
+describe("Contenu de la page de connexion", () => {
+  it("ne se présente pas comme un service de l'État", async () => {
+    installFakeSupabase();
+    await renderApp();
+
+    expect(screen.queryByText(/gouvernement|portail national/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/urbanassist|urbanplan/i)).not.toBeInTheDocument();
+    expect(screen.getAllByText(/regchat/i).length).toBeGreaterThan(0);
+  });
+
+  it("ne propose pas de lien de réinitialisation qui ne mène nulle part", async () => {
+    installFakeSupabase();
+    await renderApp();
+
+    expect(screen.queryByRole("link", { name: /mot de passe oublié/i })).not.toBeInTheDocument();
+  });
+});

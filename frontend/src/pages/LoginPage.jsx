@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import TopNavBar from "../components/layout/TopNavBar";
+import HomeTopNav from "../components/sections/home/HomeTopNav";
 import { useAuth } from "../context/AuthContext";
 import { toLoginErrorMessage } from "../utils/authErrors";
 
 const loginHighlights = [
   {
+    icon: "gavel",
+    text: "Réponses sourcées sur les lois, décrets et arrêtés de la construction au Bénin.",
+  },
+  {
+    icon: "history",
+    text: "Historique de vos conversations conservé dans votre compte.",
+  },
+  {
     icon: "verified",
-    text: "Accès sécurisé à vos services d'urbanisme et d'habitat.",
-  },
-  {
-    icon: "notifications_active",
-    text: "Suivi en temps réel de l'état de vos demandes administratives.",
-  },
-  {
-    icon: "account_balance",
-    text: "Consultation centralisée des plans et réglementations officielles.",
+    text: "Chaque réponse cite les articles et textes de référence.",
   },
 ];
 
@@ -82,7 +82,7 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-surface text-on-surface font-body-md selection:bg-primary-fixed selection:text-on-primary-fixed">
-      <TopNavBar />
+      <HomeTopNav />
 
       <main className="flex-1 bg-surface pattern-overlay">
         <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center gap-xl px-gutter py-xl lg:flex-row lg:items-center">
@@ -92,15 +92,14 @@ const LoginPage = () => {
                 Bâtir le Bénin de demain, ensemble.
               </h1>
               <p className="font-body-lg text-body-lg text-on-surface-variant">
-                Accédez à votre espace sécurisé pour gérer vos permis de construire,
-                consulter les plans d'urbanisme et suivre vos demandes
-                administratives en temps réel.
+                Connectez-vous à RegChat pour retrouver vos conversations et
+                interroger la réglementation de l'urbanisme et de la construction.
               </p>
             </div>
 
             <div className="relative h-[400px] w-full overflow-hidden rounded-xl border border-outline-variant shadow-sm">
               <img
-                alt="Urban Planning Benin"
+                alt="Illustration : urbanisme au Bénin"
                 className="h-full w-full object-cover"
                 src="https://lh3.googleusercontent.com/aida/ADBb0ugRt_VBerkKas79y8P4R00jAYpyO9OvPe23Xx9Vk0M9I_zrh2UfFfXMwLVNaVDXwkPEqSmjctkudxQ4XnRLCtoiUjhNN4Ev_tvZZVEdpH0hNTUgbW89YD0wJmV252S--tpx_ByVXIwMjUlrhLh93JKbcvCB0AZyjU9P44hCi9r6gMa4sVgShBw_9nIFDHGq_FZXJxZJaRjC59uhnYBIAgmRSbP9MPFEQGS05XDeyBUA_xFpa4TxV9v7FiM"
               />
@@ -174,20 +173,12 @@ const LoginPage = () => {
                   </div>
 
                   <div className="space-y-xs">
-                    <div className="flex items-center justify-between gap-md">
-                      <label
-                        className="font-label-bold text-label-bold text-on-surface-variant"
-                        htmlFor="password"
-                      >
-                        Mot de passe
-                      </label>
-                      <a
-                        className="font-caption text-caption text-secondary hover:underline"
-                        href="#"
-                      >
-                        Mot de passe oublié ?
-                      </a>
-                    </div>
+                    <label
+                      className="font-label-bold text-label-bold text-on-surface-variant"
+                      htmlFor="password"
+                    >
+                      Mot de passe
+                    </label>
 
                     <div className="relative">
                       <span
@@ -252,7 +243,7 @@ const LoginPage = () => {
                     className="w-full rounded-lg border border-secondary py-md text-center font-label-bold text-label-bold text-secondary transition-all hover:bg-secondary/5"
                     to="/signup"
                   >
-                    Créer un compte citoyen
+                    Créer un compte
                   </Link>
                 </div>
               </div>
@@ -266,7 +257,7 @@ const LoginPage = () => {
                 verified_user
               </span>
               <p className="font-caption text-caption text-on-surface-variant">
-                Connexion sécurisée via le Portail National du Bénin
+                Connexion chiffrée et sécurisée
               </p>
             </div>
           </section>
@@ -277,10 +268,10 @@ const LoginPage = () => {
         <div className="mx-auto flex w-full max-w-[1200px] flex-col items-center justify-between gap-md px-xl py-lg md:flex-row md:items-center">
           <div className="flex flex-col items-center gap-xs md:items-start">
             <span className="font-label-bold text-label-bold text-primary">
-              UrbanAssist BÉNIN
+              RegChat
             </span>
             <p className="font-caption text-caption text-on-surface-variant opacity-80">
-              © 2024 Gouvernement de la République du Bénin - Urbanisme &amp; Habitat
+              © 2026 RegChat · Outil d'aide à la décision, sans valeur d'avis juridique
             </p>
           </div>
 
