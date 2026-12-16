@@ -129,7 +129,7 @@ export const AuthProvider = ({ children }) => {
         throw error;
       }
     },
-    /** Remplace le mot de passe de l'utilisateur connecté, ici par le lien de réinitialisation. */
+    /** Remplace le mot de passe de l'utilisateur connecté. */
     async updatePassword(password) {
       if (!supabase) {
         throw new Error("Supabase is not configured");
