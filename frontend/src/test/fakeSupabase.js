@@ -31,6 +31,38 @@ export const buildSession = (user) => {
   };
 };
 
+const fromBase64Url = (value) =>
+  JSON.parse(atob(value.replace(/-/g, "+").replace(/_/g, "/")));
+
+const emailFromBearer = (headers) => {
+  const token = new Headers(headers).get("Authorization")?.replace(/^Bearer /, "");
+  try {
+    return fromBase64Url(token.split(".")[1]).email;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * Fragment d'URL qu'ajoute Supabase quand on ouvre le lien de réinitialisation
+ * reçu par e-mail (flux implicite) : `/nouveau-mot-de-passe` + ce fragment.
+ */
+export const recoveryLinkHash = (email) => {
+  const session = buildSession({ id: `id-${email}`, email });
+  const params = new URLSearchParams({
+    access_token: session.access_token,
+    expires_at: String(session.expires_at),
+    expires_in: "3600",
+    refresh_token: session.refresh_token,
+    token_type: "bearer",
+    type: "recovery",
+  });
+  return `#${params}`;
+};
+
+export const EXPIRED_RECOVERY_LINK_HASH =
+  "#error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid+or+has+expired";
+
 const json = (status, body) =>
   new Response(JSON.stringify(body), {
     status,
@@ -39,9 +71,14 @@ const json = (status, body) =>
 
 /**
  * Remplace le réseau (fetch global) par un faux serveur Supabase Auth.
- * `accounts` : { [email]: { password, confirmed? } }.
+ * `accounts` : { [email]: { password, confirmed? } }. Un changement de mot de
+ * passe modifie l'objet compte, pour qu'on puisse ensuite se connecter avec.
  * `logoutStatus` : code HTTP renvoyé par /logout (204 par défaut).
  * `signInFailure` : si vrai, la connexion échoue sur une erreur serveur inattendue.
+ * `rateLimited` : Supabase refuse d'envoyer un nouvel e-mail de réinitialisation.
+ * `minPasswordLength` : politique de mot de passe du projet, plus stricte que l'interface.
+ * `latencyMs` : délai avant chaque réponse, pour observer les états d'attente.
+ * `failingRequests` : requêtes (« PUT /auth/v1/user ») qui échouent en erreur 500.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
 export const installFakeSupabase = ({
@@ -49,19 +86,29 @@ export const installFakeSupabase = ({
   unreachable = false,
   logoutStatus = 204,
   signInFailure = false,
+  rateLimited = false,
+  minPasswordLength = 6,
+  failingRequests = [],
+  latencyMs = 0,
 } = {}) => {
   const requests = [];
 
   const fetchMock = vi.fn(async (input, init = {}) => {
     const url = new URL(typeof input === "string" ? input : input.url);
     const body = init.body ? JSON.parse(init.body) : null;
-    requests.push({ path: url.pathname, body });
+    requests.push({ method: init.method ?? "GET", path: url.pathname, query: url.search, body });
 
     if (url.origin !== SUPABASE_URL) {
       throw new Error(`Appel réseau inattendu : ${url.href}`);
     }
+    if (latencyMs) {
+      await new Promise((resolve) => setTimeout(resolve, latencyMs));
+    }
     if (unreachable) {
       throw new TypeError("Failed to fetch");
+    }
+    if (failingRequests.includes(`${init.method ?? "GET"} ${url.pathname}`)) {
+      return json(500, { code: 500, error_code: "unexpected_failure", msg: "Internal error" });
     }
 
     if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
@@ -84,6 +131,51 @@ export const installFakeSupabase = ({
         });
       }
       return json(200, buildSession({ id: `id-${body.email}`, email: body.email }));
+    }
+
+    if (url.pathname === "/auth/v1/recover") {
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(body.email)) {
+        return json(400, {
+          code: 400,
+          error_code: "validation_failed",
+          msg: "Unable to validate email address: invalid format",
+        });
+      }
+      if (rateLimited) {
+        return json(429, {
+          code: 429,
+          error_code: "over_email_send_rate_limit",
+          msg: "email rate limit exceeded",
+        });
+      }
+      return json(200, {});
+    }
+
+    if (url.pathname === "/auth/v1/user") {
+      const email = emailFromBearer(init.headers);
+      const account = accounts[email];
+      if (!account) {
+        return json(401, { code: 401, error_code: "bad_jwt", msg: "invalid JWT" });
+      }
+      if (init.method === "PUT") {
+        if (body.password === account.password) {
+          return json(422, {
+            code: 422,
+            error_code: "same_password",
+            msg: "New password should be different from the old password.",
+          });
+        }
+        if (body.password.length < minPasswordLength) {
+          return json(422, {
+            code: 422,
+            error_code: "weak_password",
+            msg: `Password should be at least ${minPasswordLength} characters.`,
+            weak_password: { reasons: ["length"] },
+          });
+        }
+        account.password = body.password;
+      }
+      return json(200, buildSession({ id: `id-${email}`, email }).user);
     }
 
     if (url.pathname === "/auth/v1/logout") {

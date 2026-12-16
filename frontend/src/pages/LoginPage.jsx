@@ -1,5 +1,10 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
+import {
+  AuthAlert,
+  authLinkClassName,
+  authSubmitClassName,
+} from "../components/auth/AuthCard";
 import HomeTopNav from "../components/sections/home/HomeTopNav";
 import { useAuth } from "../context/AuthContext";
 import { toLoginErrorMessage } from "../utils/authErrors";
@@ -139,14 +144,7 @@ const LoginPage = () => {
                 </div>
 
                 <form className="space-y-lg" onSubmit={handleSubmit}>
-                  {errorMessage ? (
-                    <div
-                      className="rounded-lg border border-error/20 bg-error-container px-md py-sm text-sm text-on-error-container"
-                      role="alert"
-                    >
-                      {errorMessage}
-                    </div>
-                  ) : null}
+                  {errorMessage ? <AuthAlert>{errorMessage}</AuthAlert> : null}
 
                   <div className="space-y-xs">
                     <label
@@ -215,24 +213,29 @@ const LoginPage = () => {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-sm">
-                    <input
-                      checked={form.remember}
-                      className="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
-                      id="remember"
-                      onChange={updateField("remember")}
-                      type="checkbox"
-                    />
-                    <label
-                      className="select-none font-body-md text-body-md text-on-surface-variant"
-                      htmlFor="remember"
-                    >
-                      Se souvenir de moi
-                    </label>
+                  <div className="flex items-center justify-between gap-sm">
+                    <div className="flex items-center gap-sm">
+                      <input
+                        checked={form.remember}
+                        className="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary"
+                        id="remember"
+                        onChange={updateField("remember")}
+                        type="checkbox"
+                      />
+                      <label
+                        className="select-none font-body-md text-body-md text-on-surface-variant"
+                        htmlFor="remember"
+                      >
+                        Se souvenir de moi
+                      </label>
+                    </div>
+                    <Link className={authLinkClassName} to="/mot-de-passe-oublie">
+                      Mot de passe oublié ?
+                    </Link>
                   </div>
 
                   <button
-                    className="flex w-full items-center justify-center gap-sm rounded-lg bg-primary py-md font-label-bold text-label-bold text-on-primary shadow-sm transition-all hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                    className={authSubmitClassName}
                     disabled={isSubmitting}
                     type="submit"
                   >

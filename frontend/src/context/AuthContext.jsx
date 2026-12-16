@@ -1,5 +1,9 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
 import { clearStoredSession, setRememberSession, storedAccessToken } from "../config/authStorage";
+import {
+  getPasswordRecoveryStatus,
+  subscribeToPasswordRecovery,
+} from "../config/passwordRecovery";
 import { supabase } from "../config/supabaseClient";
 
 const AuthContext = createContext(null);
@@ -8,6 +12,10 @@ export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
   const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(Boolean(supabase));
+  const passwordRecoveryStatus = useSyncExternalStore(
+    subscribeToPasswordRecovery,
+    getPasswordRecoveryStatus,
+  );
 
   useEffect(() => {
     if (!supabase) {
@@ -69,6 +77,7 @@ export const AuthProvider = ({ children }) => {
     isSupabaseEnabled: Boolean(supabase),
     isAuthenticated: Boolean(session?.access_token),
     isGuestMode: !session,
+    passwordRecoveryStatus,
     async signUp({ email, password, metadata = {} }) {
       if (!supabase) {
         throw new Error("Supabase is not configured");
@@ -105,6 +114,32 @@ export const AuthProvider = ({ children }) => {
       }
 
       return data;
+    },
+    /** Envoie l'e-mail dont le lien ouvre la page `/nouveau-mot-de-passe`. */
+    async requestPasswordReset(email) {
+      if (!supabase) {
+        throw new Error("Supabase is not configured");
+      }
+
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/nouveau-mot-de-passe`,
+      });
+
+      if (error) {
+        throw error;
+      }
+    },
+    /** Remplace le mot de passe de l'utilisateur connecté. */
+    async updatePassword(password) {
+      if (!supabase) {
+        throw new Error("Supabase is not configured");
+      }
+
+      const { error } = await supabase.auth.updateUser({ password });
+
+      if (error) {
+        throw error;
+      }
     },
     async refreshSession() {
       if (!supabase) {
