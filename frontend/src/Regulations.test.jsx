@@ -242,6 +242,24 @@ describe("Répertoire réglementaire", () => {
     expect(await screen.findByText(/Autorisez les fenêtres pop-up/)).toHaveAttribute("role", "alert");
   });
 
+  it("ferme l'onglet en attente quand on quitte la page pendant le renouvellement", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const tab = { opener: window, location: { href: "" }, close: vi.fn() };
+    vi.spyOn(window, "open").mockImplementation(() => tab);
+    const laws = [regulation({ title: "Loi portant code foncier et domanial" })];
+    installFakeServer({ regulations: laws, latencyMs: 200 });
+    const user = await renderApp("/regulations");
+    await screen.findByRole("heading", { name: laws[0].title });
+
+    vi.setSystemTime(Date.now() + 56 * 60 * 1000);
+    await user.click(within(card(laws[0].title)).getByRole("button", { name: "Consulter" }));
+    await user.click(screen.getAllByRole("link", { name: "RegChat" })[0]);
+
+    await vi.waitFor(() => expect(tab.close).toHaveBeenCalled());
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    expect(tab.location.href).toBe("");
+  });
+
   it("ne transmet pas l'adresse de la page au stockage des PDF", async () => {
     await openRegulations();
 

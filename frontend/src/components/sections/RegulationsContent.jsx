@@ -57,6 +57,7 @@ const RegulationsContent = () => {
   const [items, setItems] = useState([]);
   const loadedAtRef = useRef(0);
   const isRefreshingRef = useRef(false);
+  const pendingTabRef = useRef(null);
   const [activeFilter, setActiveFilter] = useState("loi");
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -88,6 +89,15 @@ const RegulationsContent = () => {
       mounted = false;
     };
   }, []);
+
+  // Quitter la page pendant un renouvellement laisserait sinon un onglet vide.
+  useEffect(
+    () => () => {
+      pendingTabRef.current?.close();
+      pendingTabRef.current = null;
+    },
+    [],
+  );
 
   const activeTab = TABS.find((tab) => tab.key === activeFilter);
   const filteredItems = items.filter((i) => activeTab.matches(i.doc_type) && matchesQuery(i, query));
@@ -122,8 +132,10 @@ const RegulationsContent = () => {
     isRefreshingRef.current = true;
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
+    pendingTabRef.current = tab;
     try {
       const fresh = await loadItems();
+      if (tab && pendingTabRef.current !== tab) return;
       setItems(fresh);
       loadedAtRef.current = now();
       const freshUrl = fresh.find((item) => item.id === card.id)?.url;
@@ -141,6 +153,7 @@ const RegulationsContent = () => {
       tab?.close();
       setConsultError("Le PDF n'a pas pu être ouvert. Réessayez dans un instant.");
     } finally {
+      if (pendingTabRef.current === tab) pendingTabRef.current = null;
       isRefreshingRef.current = false;
     }
   };
