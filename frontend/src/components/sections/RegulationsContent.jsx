@@ -60,6 +60,7 @@ const RegulationsContent = () => {
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
+  const [consultError, setConsultError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
@@ -108,6 +109,7 @@ const RegulationsContent = () => {
   };
 
   const handleConsult = async (card) => {
+    setConsultError("");
     if (!isStale(loadedAtRef.current)) {
       openPdf(card.url);
       return;
@@ -122,11 +124,15 @@ const RegulationsContent = () => {
       setItems(fresh);
       loadedAtRef.current = now();
       const freshUrl = fresh.find((item) => item.id === card.id)?.url;
-      if (freshUrl && tab) tab.location.href = freshUrl;
-      else tab?.close();
+      if (!freshUrl) {
+        tab?.close();
+        setConsultError("Ce texte n'est plus disponible.");
+      } else if (tab) {
+        tab.location.href = freshUrl;
+      }
     } catch {
       tab?.close();
-      setHasError(true);
+      setConsultError("Le PDF n'a pas pu être ouvert. Réessayez dans un instant.");
     }
   };
 
@@ -192,6 +198,12 @@ const RegulationsContent = () => {
       {!isLoading && !hasError && (
         <p role="status" className="text-caption text-on-surface-variant mb-md">
           {resultsSummary}
+        </p>
+      )}
+
+      {consultError && (
+        <p role="alert" className="text-negative mb-md">
+          {consultError}
         </p>
       )}
 

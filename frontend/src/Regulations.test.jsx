@@ -190,6 +190,37 @@ describe("Répertoire réglementaire", () => {
     expect(requests.filter((r) => r.path === "/api/v1/regulations/")).toHaveLength(2);
   });
 
+  it.each([
+    [
+      "le rechargement échoue",
+      () => installFakeServer({ failingRequests: ["GET /api/v1/regulations/"] }),
+      "Le PDF n'a pas pu être ouvert. Réessayez dans un instant.",
+    ],
+    [
+      "le texte n'a plus de PDF",
+      (laws) => {
+        laws[0].url = null;
+      },
+      "Ce texte n'est plus disponible.",
+    ],
+  ])("garde la liste et l'explique quand %s au clic sur un lien expiré", async (_, change, message) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const tab = { opener: window, location: { href: "" }, close: vi.fn() };
+    vi.spyOn(window, "open").mockImplementation(() => tab);
+    const laws = [regulation({ title: "Loi portant code foncier et domanial" })];
+    installFakeServer({ regulations: laws });
+    const user = await renderApp("/regulations");
+    await screen.findByRole("heading", { name: laws[0].title });
+
+    change(laws);
+    vi.setSystemTime(Date.now() + 56 * 60 * 1000);
+    await user.click(within(card(laws[0].title)).getByRole("button", { name: "Consulter" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(tab.close).toHaveBeenCalled();
+    expect(card(laws[0].title)).toBeInTheDocument();
+  });
+
   it("ne recharge pas la liste pour un lien encore valable", async () => {
     vi.spyOn(window, "open").mockImplementation(() => null);
     const { requests } = installFakeServer({ regulations: REGULATIONS });
