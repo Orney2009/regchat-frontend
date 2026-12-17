@@ -1,5 +1,5 @@
 import { screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { installFakeServer } from "./test/fakeServer";
 import { renderApp } from "./test/renderApp";
 
@@ -35,10 +35,6 @@ const cardTitles = () =>
 const card = (title) => screen.getByRole("article", { name: title });
 
 describe("Répertoire réglementaire", () => {
-  afterEach(() => {
-    vi.restoreAllMocks();
-  });
-
   it("ne montre que des contenus issus de l'API, sans texte de maquette", async () => {
     await openRegulations();
 
