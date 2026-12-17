@@ -60,6 +60,10 @@ const RegulationsContent = () => {
 
   const filteredItems = items.filter((i) => i.doc_type === activeFilter && matchesQuery(i, query));
 
+  const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
+
   const handleFilter = (filter) => {
     setActiveFilter(filter);
     setCurrentPage(1);
@@ -131,11 +135,7 @@ const RegulationsContent = () => {
           <p role="alert" className="col-span-full text-center text-negative py-md">
             Les textes réglementaires n'ont pas pu être chargés. Réessayez plus tard.
           </p>
-        ) : (() => {
-          const startIndex = (currentPage - 1) * itemsPerPage;
-          const paginatedItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
-
-          return (
+        ) : (
             <>
               {paginatedItems.length === 0 && (
                 <p className="col-span-full text-center text-on-surface-variant py-md">
@@ -196,15 +196,14 @@ const RegulationsContent = () => {
                 <p className="mt-xs text-caption text-on-secondary-container">Bientôt disponible</p>
               </div>
             </>
-          );
-        })()}
+        )}
       </div>
 
       {/* Pagination Controls */}
       {!isLoading && !hasError && filteredItems.length > 0 && (
         <Pagination 
           currentPage={currentPage} 
-          totalPages={Math.ceil(filteredItems.length / itemsPerPage)} 
+          totalPages={totalPages} 
           onPageChange={setCurrentPage} 
         />
       )}
