@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { installFakeSupabase } from "./test/fakeSupabase";
+import { installFakeServer } from "./test/fakeServer";
 import { chatInput, renderApp } from "./test/renderApp";
 
 const QUESTION = "Distance minimale avec la limite séparative ?";
@@ -19,7 +19,7 @@ const chatRequestBody = (requests) => {
 
 describe("Domaine réglementaire des questions", () => {
   it("cherche dans tous les domaines quand aucun n'est configuré", async () => {
-    const { requests } = installFakeSupabase();
+    const { requests } = installFakeServer();
 
     await askQuestion();
 
@@ -33,7 +33,7 @@ describe("Domaine réglementaire des questions", () => {
 
   it("cherche dans tous les domaines quand le domaine configuré est blanc", async () => {
     vi.stubEnv("VITE_CHAT_DOMAIN", "  ");
-    const { requests } = installFakeSupabase();
+    const { requests } = installFakeServer();
 
     await askQuestion();
 
@@ -42,7 +42,7 @@ describe("Domaine réglementaire des questions", () => {
 
   it("se limite au domaine configuré quand il y en a un", async () => {
     vi.stubEnv("VITE_CHAT_DOMAIN", "permis-construire");
-    const { requests } = installFakeSupabase();
+    const { requests } = installFakeServer();
 
     await askQuestion();
 

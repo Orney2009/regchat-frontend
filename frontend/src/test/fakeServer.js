@@ -70,7 +70,7 @@ const json = (status, body) =>
   });
 
 /**
- * Remplace le réseau (fetch global) par un faux serveur Supabase Auth.
+ * Remplace le réseau (fetch global) par un faux serveur : Supabase Auth et l'API RegChat.
  * `accounts` : { [email]: { password, confirmed? } }. Un changement de mot de
  * passe modifie l'objet compte, pour qu'on puisse ensuite se connecter avec.
  * `logoutStatus` : code HTTP renvoyé par /logout (204 par défaut).
@@ -79,10 +79,10 @@ const json = (status, body) =>
  * `minPasswordLength` : politique de mot de passe du projet, plus stricte que l'interface.
  * `latencyMs` : délai avant chaque réponse, pour observer les états d'attente.
  * `failingRequests` : requêtes (« PUT /auth/v1/user ») qui échouent en erreur 500.
- * L'API RegChat (`POST /api/v1/chat/`) répond aussi, avec une réponse fixe.
+ * Côté API RegChat, seul `POST /chat/` répond, avec une réponse fixe.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
-export const installFakeSupabase = ({
+export const installFakeServer = ({
   accounts = {},
   unreachable = false,
   logoutStatus = 204,

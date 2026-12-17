@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 import { AUTH_STORAGE_KEY } from "../config/authStorage";
 import {
   EXPIRED_RECOVERY_LINK_HASH,
-  installFakeSupabase,
+  installFakeServer,
   recoveryLinkHash,
-} from "../test/fakeSupabase";
+} from "../test/fakeServer";
 import { ALICE, chatInput, logIn, renderApp } from "../test/renderApp";
 
 const BOB = { email: "bob@exemple.bj", password: "motdepasse-bob" };
@@ -37,7 +37,7 @@ const chooseNewPassword = async (user, password, confirmation = password) => {
 
 describe("Demande de réinitialisation", () => {
   it("est accessible depuis la page de connexion", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/login");
 
     await user.click(await screen.findByRole("link", { name: "Mot de passe oublié ?" }));
@@ -48,7 +48,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("envoie le lien vers la page de nouveau mot de passe et le confirme", async () => {
-    const { requests } = installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+    const { requests } = installFakeServer({ accounts: { [ALICE.email]: ALICE } });
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.type(screen.getByLabelText("Adresse Email"), "  Alice@Exemple.bj ");
@@ -67,7 +67,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("répond pareil pour une adresse sans compte, sans révéler qu'elle n'est pas inscrite", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+    installFakeServer({ accounts: { [ALICE.email]: ALICE } });
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.type(screen.getByLabelText("Adresse Email"), "inconnu@exemple.bj");
@@ -81,7 +81,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("signale une adresse mal formée plutôt que de faire réessayer plus tard", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.type(screen.getByLabelText("Adresse Email"), "alice@exemple");
@@ -93,7 +93,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("demande une adresse avant d'envoyer quoi que ce soit", async () => {
-    const { requests } = installFakeSupabase();
+    const { requests } = installFakeServer();
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
@@ -105,7 +105,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("relie l'erreur au champ d'adresse", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.click(screen.getByRole("button", { name: /envoyer le lien/i }));
@@ -117,7 +117,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("ne marque pas l'adresse invalide quand c'est le service qui échoue", async () => {
-    installFakeSupabase({ unreachable: true });
+    installFakeServer({ unreachable: true });
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.type(screen.getByLabelText("Adresse Email"), ALICE.email);
@@ -128,7 +128,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("demande de patienter quand trop d'e-mails ont été envoyés", async () => {
-    installFakeSupabase({ rateLimited: true });
+    installFakeServer({ rateLimited: true });
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.type(screen.getByLabelText("Adresse Email"), ALICE.email);
@@ -140,7 +140,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("signale un échec d'envoi imprévu", async () => {
-    installFakeSupabase({ failingRequests: ["POST /auth/v1/recover"] });
+    installFakeServer({ failingRequests: ["POST /auth/v1/recover"] });
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.type(screen.getByLabelText("Adresse Email"), ALICE.email);
@@ -152,7 +152,7 @@ describe("Demande de réinitialisation", () => {
   });
 
   it("signale un service injoignable", async () => {
-    installFakeSupabase({ unreachable: true });
+    installFakeServer({ unreachable: true });
     const user = await renderApp("/mot-de-passe-oublie");
 
     await user.type(screen.getByLabelText("Adresse Email"), ALICE.email);
@@ -166,7 +166,7 @@ describe("Demande de réinitialisation", () => {
 
 describe("Nouveau mot de passe", () => {
   it("remplace le mot de passe, qui sert ensuite à se connecter", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
     await chooseNewPassword(user, "nouveau-secret-42");
@@ -182,7 +182,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("n'affiche jamais « lien invalide » à l'ouverture d'un lien valide", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const display = recordDisplayedTexts();
 
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
@@ -193,7 +193,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("place le focus sur le titre une fois le mot de passe changé", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
     await chooseNewPassword(user, "nouveau-secret-42");
@@ -203,7 +203,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("annonce la vérification du lien aux lecteurs d'écran", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } }, latencyMs: 200 });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } }, latencyMs: 200 });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
     const announcements = await screen.findByRole("status");
@@ -217,7 +217,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("n'affiche jamais « lien invalide » après un changement réussi", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
     await screen.findByLabelText("Nouveau mot de passe");
     const display = recordDisplayedTexts();
@@ -230,7 +230,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("mène au formulaire même si Supabase renvoie le lien vers l'accueil", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     window.history.replaceState(null, "", `/${recoveryLinkHash(ALICE.email)}`);
     await renderApp("/");
 
@@ -238,7 +238,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("garde le formulaire quand on recharge la page avant d'avoir choisi", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
     await screen.findByLabelText("Nouveau mot de passe");
 
@@ -248,7 +248,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("ne propose plus le formulaire si la session a disparu entre-temps", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
     await screen.findByLabelText("Nouveau mot de passe");
 
@@ -260,13 +260,13 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("garde le formulaire si le réseau coupe pendant le rafraîchissement de la session", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
     await screen.findByLabelText("Nouveau mot de passe");
 
     const stored = JSON.parse(window.localStorage.getItem(AUTH_STORAGE_KEY));
     window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify({ ...stored, expires_at: 1 }));
-    const { requests } = installFakeSupabase({ unreachable: true });
+    const { requests } = installFakeServer({ unreachable: true });
     // auth-js réessaie le rafraîchissement pendant ~30 s avant d'émettre une
     // session vide : on fait passer ce temps.
     vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval", "Date"] });
@@ -283,7 +283,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("ne laisse pas un autre compte, connecté ensuite, changer son mot de passe par ce biais", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE }, [BOB.email]: BOB } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE }, [BOB.email]: BOB } });
     await openRecoveryLink(recoveryLinkHash(ALICE.email));
     await screen.findByLabelText("Nouveau mot de passe");
 
@@ -297,7 +297,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("refuse une confirmation différente sans appeler Supabase", async () => {
-    const { requests } = installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    const { requests } = installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
     await chooseNewPassword(user, "nouveau-secret-42", "autre-secret-42");
@@ -309,7 +309,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("relie la consigne de longueur et l'erreur au champ du mot de passe", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
     const password = await screen.findByLabelText("Nouveau mot de passe");
 
@@ -326,7 +326,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("ne marque pas le mot de passe invalide quand c'est le service qui échoue", async () => {
-    installFakeSupabase({
+    installFakeServer({
       accounts: { [ALICE.email]: { ...ALICE } },
       failingRequests: ["PUT /auth/v1/user"],
     });
@@ -339,7 +339,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("exige au moins 8 caractères, comme à l'inscription", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
     await chooseNewPassword(user, "court");
@@ -350,7 +350,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("refuse de reprendre l'ancien mot de passe", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } } });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
     await chooseNewPassword(user, ALICE.password);
@@ -361,7 +361,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("relaie la politique de mot de passe du projet Supabase", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE } }, minPasswordLength: 12 });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE } }, minPasswordLength: 12 });
     const user = await openRecoveryLink(recoveryLinkHash(ALICE.email));
 
     await chooseNewPassword(user, "secret-dix");
@@ -372,7 +372,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("propose un nouveau lien quand l'enregistrement échoue", async () => {
-    installFakeSupabase({
+    installFakeServer({
       accounts: { [ALICE.email]: { ...ALICE } },
       failingRequests: ["PUT /auth/v1/user"],
     });
@@ -386,7 +386,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("explique qu'un lien expiré doit être redemandé", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await openRecoveryLink(EXPIRED_RECOVERY_LINK_HASH);
 
     expect(
@@ -399,7 +399,7 @@ describe("Nouveau mot de passe", () => {
   });
 
   it("ne propose pas le formulaire sans lien de réinitialisation", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp("/nouveau-mot-de-passe");
 
     expect(

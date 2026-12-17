@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { buildSession, installFakeSupabase } from "./test/fakeSupabase";
+import { buildSession, installFakeServer } from "./test/fakeServer";
 import { ALICE, chatInput, findHomeLoginLink, logIn, logInAsAlice, renderApp } from "./test/renderApp";
 
 // Fermer le navigateur perd le sessionStorage de l'onglet, pas le localStorage.
@@ -18,7 +18,7 @@ const expectLoggedOut = async () => {
 
 describe("Se souvenir de moi", () => {
   it("est coché par défaut", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp("/login");
 
     expect(await screen.findByRole("checkbox", { name: "Se souvenir de moi" })).toBeChecked();
@@ -94,7 +94,7 @@ describe("Se souvenir de moi, avec plusieurs onglets", () => {
     await logInAsAlice({ remember: false });
     const aliceTab = leaveTab();
 
-    installFakeSupabase({ accounts: { [ALICE.email]: ALICE, [BOB.email]: BOB } });
+    installFakeServer({ accounts: { [ALICE.email]: ALICE, [BOB.email]: BOB } });
     const user = await renderApp("/login");
     await logIn(user, BOB);
     await chatInput();
@@ -110,7 +110,7 @@ describe("Se souvenir de moi, avec plusieurs onglets", () => {
     await logInAsAlice({ remember: false });
     const aliceTab = leaveTab();
 
-    installFakeSupabase({ accounts: { [ALICE.email]: ALICE, [BOB.email]: BOB } });
+    installFakeServer({ accounts: { [ALICE.email]: ALICE, [BOB.email]: BOB } });
     const user = await renderApp("/login");
     await logIn(user, BOB);
     await chatInput();
