@@ -14,7 +14,11 @@ const regulation = (overrides) => ({
 });
 
 const REGULATIONS = [
-  regulation({ title: "Loi portant code foncier et domanial", domain: "Foncier" }),
+  regulation({
+    title: "Loi portant code foncier et domanial",
+    domain: "Foncier",
+    enacted_date: "2021-03-03",
+  }),
   regulation({ title: "Loi-cadre sur l'environnement", domain: "Environnement" }),
   regulation({ title: "Loi relative à la décentralisation", url: null }),
   regulation({ title: "Décret fixant les règles d'urbanisme", doc_type: "decret" }),
@@ -50,6 +54,12 @@ describe("Répertoire réglementaire", () => {
       expect(screen.queryByText(text)).not.toBeInTheDocument();
     }
     expect(screen.queryByRole("button", { name: /Consulter le texte/i })).not.toBeInTheDocument();
+  });
+
+  it("affiche la date d'adoption de chaque texte", async () => {
+    await openRegulations();
+
+    expect(card("Loi portant code foncier et domanial")).toHaveTextContent("Adopté le 3 mars 2021");
   });
 
   it("filtre les textes de l'onglet actif à mesure de la saisie, sans tenir compte des accents", async () => {

@@ -17,6 +17,10 @@ const TABS = [
   { key: "autres", label: "Autres", matches: (docType) => !MAIN_DOC_TYPES.includes(docType) },
 ];
 
+// enacted_date est une date sans heure : la formater en UTC évite qu'un
+// fuseau à l'ouest de Greenwich n'affiche la veille.
+const enactedDateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
+
 const matchesQuery = (item, query) => {
   const needle = normalize(query.trim());
   if (!needle) return true;
@@ -46,6 +50,7 @@ const RegulationsContent = () => {
           title: r.title || "",
           authority: r.description || "",
           doc_type: r.doc_type || "",
+          enactedDate: r.enacted_date || null,
           url: r.url || null,
         }));
         if (!mounted) return;
@@ -175,7 +180,15 @@ const RegulationsContent = () => {
                     <h4 id={`${cardIdPrefix}-${index}`} className="font-h3 text-body-lg text-primary mb-sm">
                       {card.title}
                     </h4>
-                    <p className="text-on-surface-variant font-body-md text-sm mb-lg line-clamp-3">{card.authority}</p>
+                    <p className="text-on-surface-variant font-body-md text-sm mb-xs line-clamp-3">{card.authority}</p>
+                    {card.enactedDate && (
+                      <p className="text-caption text-outline mb-lg">
+                        Adopté le{" "}
+                        <time dateTime={card.enactedDate}>
+                          {enactedDateFormat.format(new Date(card.enactedDate))}
+                        </time>
+                      </p>
+                    )}
                   </div>
                   <div className="p-lg pt-0">
                     <button
