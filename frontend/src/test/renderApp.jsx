@@ -2,7 +2,7 @@ import { cleanup, render, screen, waitFor, within } from "@testing-library/react
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
-import { installFakeSupabase } from "./fakeSupabase";
+import { installFakeServer } from "./fakeServer";
 
 export const ALICE = { email: "alice@exemple.bj", password: "motdepasse-alice" };
 
@@ -52,7 +52,7 @@ export const findHomeLoginLink = () =>
  * configurent le faux serveur. Renvoie le journal des requêtes.
  */
 export const logInAsAlice = async ({ remember, ...serverOptions } = {}) => {
-  const network = installFakeSupabase({ accounts: { [ALICE.email]: ALICE }, ...serverOptions });
+  const network = installFakeServer({ accounts: { [ALICE.email]: ALICE }, ...serverOptions });
   const user = await renderApp("/login");
   const checkbox = await screen.findByRole("checkbox", { name: "Se souvenir de moi" });
   if (remember !== undefined && checkbox.checked !== remember) {

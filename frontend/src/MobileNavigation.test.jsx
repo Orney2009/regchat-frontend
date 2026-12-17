@@ -1,6 +1,6 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { installFakeSupabase } from "./test/fakeSupabase";
+import { installFakeServer } from "./test/fakeServer";
 import { findHomeLoginLink, logInAsAlice, renderApp } from "./test/renderApp";
 
 const openMenu = async (user) => {
@@ -10,7 +10,7 @@ const openMenu = async (user) => {
 
 describe("Menu de navigation mobile", () => {
   it.each(["/chat", "/regulations"])("est proposé, fermé, sur %s", async (path) => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp(path);
 
     const toggle = await screen.findByRole("button", { name: "Ouvrir le menu" });
@@ -19,7 +19,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("est la seule navigation mobile des textes règlementaires, sans icônes inopérantes", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp("/regulations");
 
     await screen.findByRole("button", { name: "Ouvrir le menu" });
@@ -29,7 +29,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("s'ouvre en panneau et mène à la connexion pour un invité", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     const menu = await openMenu(user);
@@ -56,7 +56,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("ramène à l'accueil depuis le logo", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     const menu = await openMenu(user);
@@ -69,7 +69,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("mène aux textes règlementaires", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     const menu = await openMenu(user);
@@ -82,7 +82,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("se referme après « Nouvelle consultation »", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     const menu = await openMenu(user);
@@ -96,7 +96,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("se ferme par Échap et rend le focus au bouton menu", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     await openMenu(user);
@@ -107,7 +107,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("se ferme par son bouton de fermeture", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     const menu = await openMenu(user);
@@ -118,7 +118,7 @@ describe("Menu de navigation mobile", () => {
   });
 
   it("garde le focus dans le panneau tant qu'il est ouvert", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     const menu = await openMenu(user);

@@ -5,10 +5,13 @@ export const sendChatMessage = async (question, conversationId = null) => {
   const payload = {
     question,
     country: CHAT_CONFIG.country,
-    domain: CHAT_CONFIG.domain,
     threshold: CHAT_CONFIG.threshold,
     top_k: CHAT_CONFIG.top_k,
   };
+
+  if (CHAT_CONFIG.domain) {
+    payload.domain = CHAT_CONFIG.domain;
+  }
 
   if (conversationId) {
     payload.conversation_id = conversationId;

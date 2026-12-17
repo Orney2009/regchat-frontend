@@ -1,11 +1,11 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { installFakeSupabase } from "../test/fakeSupabase";
+import { installFakeServer } from "../test/fakeServer";
 import { ALICE, chatInput, logIn, renderApp } from "../test/renderApp";
 
 describe("Connexion", () => {
   it("mène au chat avec des identifiants valides", async () => {
-    const { requests } = installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+    const { requests } = installFakeServer({ accounts: { [ALICE.email]: ALICE } });
     const user = await renderApp();
 
     await logIn(user, { email: "  Alice@Exemple.bj ", password: ALICE.password });
@@ -17,7 +17,7 @@ describe("Connexion", () => {
 
 describe("Adresse /connexion", () => {
   it("mène à la même page de connexion", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp("/connexion");
 
     expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe("Adresse /connexion", () => {
 
 describe("Erreurs de connexion", () => {
   it("demande les deux champs avant d'appeler le serveur", async () => {
-    const { requests } = installFakeSupabase();
+    const { requests } = installFakeServer();
     const user = await renderApp();
     await screen.findByLabelText("Adresse Email");
 
@@ -39,7 +39,7 @@ describe("Erreurs de connexion", () => {
   });
 
   it("affiche un message générique sur une erreur serveur inattendue", async () => {
-    installFakeSupabase({ signInFailure: true });
+    installFakeServer({ signInFailure: true });
     const user = await renderApp();
 
     await logIn(user, ALICE);
@@ -50,7 +50,7 @@ describe("Erreurs de connexion", () => {
   });
 
   it("signale en français des identifiants incorrects, sans quitter la page", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: ALICE } });
+    installFakeServer({ accounts: { [ALICE.email]: ALICE } });
     const user = await renderApp();
 
     await logIn(user, { email: ALICE.email, password: "mauvais" });
@@ -62,7 +62,7 @@ describe("Erreurs de connexion", () => {
   });
 
   it("explique qu'un e-mail non confirmé doit l'être", async () => {
-    installFakeSupabase({ accounts: { [ALICE.email]: { ...ALICE, confirmed: false } } });
+    installFakeServer({ accounts: { [ALICE.email]: { ...ALICE, confirmed: false } } });
     const user = await renderApp();
 
     await logIn(user, ALICE);
@@ -73,7 +73,7 @@ describe("Erreurs de connexion", () => {
   });
 
   it("distingue un service injoignable d'un mauvais mot de passe", async () => {
-    installFakeSupabase({ unreachable: true });
+    installFakeServer({ unreachable: true });
     const user = await renderApp();
 
     await logIn(user, ALICE);
@@ -87,7 +87,7 @@ describe("Erreurs de connexion", () => {
 describe("Connexion sans Supabase configuré", () => {
   it("affiche un message générique, sans détail de configuration", async () => {
     vi.stubEnv("VITE_SUPABASE_URL", "");
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp();
 
     await logIn(user, ALICE);
@@ -100,7 +100,7 @@ describe("Connexion sans Supabase configuré", () => {
 
 describe("Contenu de la page de connexion", () => {
   it("ne se présente pas comme un service de l'État", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp();
     await screen.findByRole("heading", { name: "Connexion" });
 
@@ -112,7 +112,7 @@ describe("Contenu de la page de connexion", () => {
 
   // La barre du haut est partagée avec l'accueil : ses liens n'entrent pas ici.
   it("ne contient aucun lien vers une page inexistante", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp();
     await screen.findByRole("heading", { name: "Connexion" });
 
@@ -125,7 +125,7 @@ describe("Contenu de la page de connexion", () => {
 
 describe("Accessibilité du formulaire", () => {
   it("permet d'afficher puis de masquer le mot de passe avec un bouton nommé", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp();
     const password = await screen.findByLabelText("Mot de passe");
 
@@ -141,7 +141,7 @@ describe("Accessibilité du formulaire", () => {
   });
 
   it("ne lit pas le nom des icônes et aide les gestionnaires de mots de passe", async () => {
-    installFakeSupabase();
+    installFakeServer();
     await renderApp();
 
     expect(await screen.findByRole("button", { name: "SE CONNECTER" })).toBeInTheDocument();

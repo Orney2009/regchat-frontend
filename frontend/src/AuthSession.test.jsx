@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { installFakeSupabase } from "./test/fakeSupabase";
+import { installFakeServer } from "./test/fakeServer";
 import { ALICE, chatInput, findHomeLoginLink, logInAsAlice, renderApp } from "./test/renderApp";
 
 describe("Session ouverte", () => {
@@ -100,7 +100,7 @@ describe("Déconnexion quand le serveur d'authentification est en panne", () => 
 
 describe("Visiteur", () => {
   it("trouve un lien de connexion dans la barre latérale du chat", async () => {
-    installFakeSupabase();
+    installFakeServer();
     const user = await renderApp("/chat");
 
     await user.click(
