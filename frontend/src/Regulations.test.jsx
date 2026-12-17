@@ -153,20 +153,19 @@ describe("Répertoire réglementaire", () => {
     );
   });
 
-  it("désactive « Consulter » quand le texte n'a pas de PDF", async () => {
+  it("remplace « Consulter » par un bouton désactivé quand le texte n'a pas de PDF", async () => {
     await openRegulations();
 
-    const button = within(card("Loi relative à la décentralisation")).getByRole("button", {
-      name: /Consulter/,
-    });
-    expect(button).toBeDisabled();
-    expect(button).toHaveAccessibleName("Consulter (PDF indisponible)");
+    const texte = within(card("Loi relative à la décentralisation"));
+    expect(texte.getByRole("button", { name: "PDF indisponible" })).toBeDisabled();
+    expect(texte.queryByRole("button", { name: "Consulter" })).not.toBeInTheDocument();
   });
 
   it("annonce le téléchargement de la bibliothèque complète comme à venir", async () => {
     await openRegulations();
 
-    expect(screen.getByRole("button", { name: /Tout télécharger/ })).toBeDisabled();
-    expect(screen.getByText(/Bientôt disponible/i)).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: /Tout télécharger/ });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleDescription("Bientôt disponible");
   });
 });

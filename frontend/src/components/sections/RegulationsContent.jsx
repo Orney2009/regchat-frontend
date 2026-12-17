@@ -171,12 +171,10 @@ const RegulationsContent = () => {
                     <button
                       type="button"
                       disabled={!card.url}
-                      aria-label={card.url ? undefined : "Consulter (PDF indisponible)"}
-                      title={card.url ? undefined : "Le PDF de ce texte n'est pas disponible."}
                       onClick={() => window.open(card.url, "_blank", "noopener,noreferrer")}
                       className="w-full bg-primary text-white py-sm font-label-bold text-xs uppercase tracking-widest hover:bg-primary-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
                     >
-                      Consulter
+                      {card.url ? "Consulter" : "PDF indisponible"}
                     </button>
                   </div>
                 </article>
@@ -195,11 +193,14 @@ const RegulationsContent = () => {
                 <button
                   type="button"
                   disabled
+                  aria-describedby="library-download-status"
                   className="text-secondary font-label-bold text-xs uppercase tracking-widest flex items-center gap-2 opacity-60 cursor-not-allowed"
                 >
                   Tout télécharger (PDF)
                 </button>
-                <p className="mt-xs text-caption text-on-secondary-container">Bientôt disponible</p>
+                <p id="library-download-status" className="mt-xs text-caption text-on-secondary-container">
+                  Bientôt disponible
+                </p>
               </div>
             </>
         )}
