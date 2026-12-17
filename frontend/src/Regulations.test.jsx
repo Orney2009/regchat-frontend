@@ -113,6 +113,17 @@ describe("Répertoire réglementaire", () => {
     expect(screen.getByRole("button", { name: "Lois" })).toHaveAttribute("aria-pressed", "false");
   });
 
+  it("range circulaires, normes, guides et autres types dans l'onglet « Autres »", async () => {
+    const others = ["circulaire", "norme", "guide", "autre"].map((docType) =>
+      regulation({ title: `Texte de type ${docType}`, doc_type: docType }),
+    );
+    const user = await openRegulations([REGULATIONS[0], ...others]);
+
+    await user.click(screen.getByRole("button", { name: "Autres" }));
+
+    expect(cardTitles()).toEqual(others.map((other) => other.title));
+  });
+
   it("indique qu'un onglet ne contient aucun texte", async () => {
     const user = await openRegulations();
 

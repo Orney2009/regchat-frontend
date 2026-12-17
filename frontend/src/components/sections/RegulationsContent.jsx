@@ -6,10 +6,15 @@ import Pagination from "../ui/Pagination";
 const normalize = (text) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+const MAIN_DOC_TYPES = ["loi", "decret", "arrete"];
+
+// « Autres » prend tout type hors des trois principaux (circulaire, norme,
+// guide, autre…), pour qu'un type ajouté côté backend reste visible.
 const TABS = [
-  { docType: "loi", label: "Lois" },
-  { docType: "decret", label: "Décrets" },
-  { docType: "arrete", label: "Arrêtés" },
+  { key: "loi", label: "Lois", matches: (docType) => docType === "loi" },
+  { key: "decret", label: "Décrets", matches: (docType) => docType === "decret" },
+  { key: "arrete", label: "Arrêtés", matches: (docType) => docType === "arrete" },
+  { key: "autres", label: "Autres", matches: (docType) => !MAIN_DOC_TYPES.includes(docType) },
 ];
 
 const matchesQuery = (item, query) => {
@@ -59,7 +64,8 @@ const RegulationsContent = () => {
     };
   }, []);
 
-  const filteredItems = items.filter((i) => i.doc_type === activeFilter && matchesQuery(i, query));
+  const activeTab = TABS.find((tab) => tab.key === activeFilter);
+  const filteredItems = items.filter((i) => activeTab.matches(i.doc_type) && matchesQuery(i, query));
 
   const trimmedQuery = query.trim();
   const resultsSummary =
@@ -122,12 +128,12 @@ const RegulationsContent = () => {
       <div className="flex border-b border-outline-variant mb-lg space-x-xl overflow-x-auto">
         {TABS.map((tab) => (
           <button
-            key={tab.docType}
+            key={tab.key}
             type="button"
-            aria-pressed={activeFilter === tab.docType}
-            onClick={() => handleFilter(tab.docType)}
+            aria-pressed={activeFilter === tab.key}
+            onClick={() => handleFilter(tab.key)}
             className={`pb-md border-b-2 uppercase tracking-widest whitespace-nowrap font-label-bold text-sm ${
-              activeFilter === tab.docType
+              activeFilter === tab.key
                 ? "border-primary text-primary"
                 : "border-transparent text-outline hover:text-primary transition-colors"
             }`}
