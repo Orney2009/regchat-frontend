@@ -6,7 +6,11 @@ import { renderApp } from "./test/renderApp";
 
 const estMort = (lien) => {
   const href = lien.getAttribute("href")?.trim() ?? "";
-  return href === "" || href.startsWith("#") || href.toLowerCase().startsWith("javascript:");
+  if (href === "" || href.startsWith("#") || href.toLowerCase().startsWith("javascript:")) {
+    return true;
+  }
+  // Une route inconnue ne lève aucune erreur : la route « * » renvoie à l'accueil.
+  return href.startsWith("/") && !ALL_PAGES.includes(new URL(href, "http://x").pathname);
 };
 
 describe("Liens", () => {
