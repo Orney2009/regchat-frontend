@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import { installFakeSupabase } from "./test/fakeSupabase";
 import { chatInput, renderApp } from "./test/renderApp";
 
+const QUESTION = "Distance minimale avec la limite séparative ?";
+
 const askQuestion = async () => {
   const user = await renderApp("/chat");
-  await user.type(await chatInput(), "Distance minimale avec la limite séparative ?{Enter}");
+  await user.type(await chatInput(), `${QUESTION}{Enter}`);
   await screen.findByText("Réponse de test.");
 };
 
@@ -21,7 +23,12 @@ describe("Domaine réglementaire des questions", () => {
 
     await askQuestion();
 
-    expect(chatRequestBody(requests)).not.toHaveProperty("domain");
+    expect(chatRequestBody(requests)).toEqual({
+      question: QUESTION,
+      country: "BEN",
+      threshold: 0.7,
+      top_k: 4,
+    });
   });
 
   it("cherche dans tous les domaines quand le domaine configuré est blanc", async () => {
