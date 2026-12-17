@@ -9,7 +9,11 @@ const askQuestion = async () => {
   await screen.findByText("Réponse de test.");
 };
 
-const chatRequest = (requests) => requests.find((r) => r.path === "/api/v1/chat/").body;
+const chatRequestBody = (requests) => {
+  const request = requests.find((r) => r.method === "POST" && r.path === "/api/v1/chat/");
+  expect(request).toBeDefined();
+  return request.body;
+};
 
 describe("Domaine réglementaire des questions", () => {
   it("cherche dans tous les domaines quand aucun n'est configuré", async () => {
@@ -17,7 +21,7 @@ describe("Domaine réglementaire des questions", () => {
 
     await askQuestion();
 
-    expect(chatRequest(requests)).not.toHaveProperty("domain");
+    expect(chatRequestBody(requests)).not.toHaveProperty("domain");
   });
 
   it("cherche dans tous les domaines quand le domaine configuré est blanc", async () => {
@@ -26,7 +30,7 @@ describe("Domaine réglementaire des questions", () => {
 
     await askQuestion();
 
-    expect(chatRequest(requests)).not.toHaveProperty("domain");
+    expect(chatRequestBody(requests)).not.toHaveProperty("domain");
   });
 
   it("se limite au domaine configuré quand il y en a un", async () => {
@@ -35,6 +39,6 @@ describe("Domaine réglementaire des questions", () => {
 
     await askQuestion();
 
-    expect(chatRequest(requests).domain).toBe("permis-construire");
+    expect(chatRequestBody(requests).domain).toBe("permis-construire");
   });
 });
