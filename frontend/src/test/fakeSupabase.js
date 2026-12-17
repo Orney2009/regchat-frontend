@@ -1,7 +1,6 @@
 import { vi } from "vitest";
 
 const SUPABASE_URL = "http://supabase.test";
-const API_URL = "http://api.test";
 
 const toBase64Url = (value) =>
   btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
@@ -100,17 +99,9 @@ export const installFakeSupabase = ({
     const body = init.body ? JSON.parse(init.body) : null;
     requests.push({ method: init.method ?? "GET", path: url.pathname, query: url.search, body });
 
-    if (url.origin === API_URL && url.pathname === "/api/v1/chat/") {
-      return json(200, {
-        answer: "Réponse de test.",
-        conversation_id: "conversation-test",
-        confidence: 0.9,
-        sources: [],
-        model_used: "test",
-        isMarkdown: true,
-      });
-    }
-    if (url.origin !== SUPABASE_URL) {
+    const method = init.method ?? "GET";
+    const isRegChatApi = url.href.startsWith(`${import.meta.env.VITE_API_BASE_URL}/`);
+    if (!isRegChatApi && url.origin !== SUPABASE_URL) {
       throw new Error(`Appel réseau inattendu : ${url.href}`);
     }
     if (latencyMs) {
@@ -119,8 +110,22 @@ export const installFakeSupabase = ({
     if (unreachable) {
       throw new TypeError("Failed to fetch");
     }
-    if (failingRequests.includes(`${init.method ?? "GET"} ${url.pathname}`)) {
+    if (failingRequests.includes(`${method} ${url.pathname}`)) {
       return json(500, { code: 500, error_code: "unexpected_failure", msg: "Internal error" });
+    }
+
+    if (isRegChatApi) {
+      if (method === "POST" && url.href === `${import.meta.env.VITE_API_BASE_URL}/chat/`) {
+        return json(200, {
+          answer: "Réponse de test.",
+          conversation_id: "conversation-test",
+          confidence: 0.9,
+          sources: [],
+          model_used: "test",
+          isMarkdown: true,
+        });
+      }
+      throw new Error(`Appel réseau inattendu : ${method} ${url.href}`);
     }
 
     if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
