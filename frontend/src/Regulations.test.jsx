@@ -62,6 +62,13 @@ describe("Répertoire réglementaire", () => {
     expect(card("Loi portant code foncier et domanial")).toHaveTextContent("Adopté le 3 mars 2021");
   });
 
+  it("n'affiche pas de date d'adoption illisible", async () => {
+    installFakeServer({ regulations: [regulation({ title: "Loi datée", enacted_date: "pas une date" })] });
+    await renderApp("/regulations");
+
+    expect(await screen.findByRole("article", { name: "Loi datée" })).not.toHaveTextContent("Adopté le");
+  });
+
   it("filtre les textes de l'onglet actif à mesure de la saisie, sans tenir compte des accents", async () => {
     const user = await openRegulations();
 

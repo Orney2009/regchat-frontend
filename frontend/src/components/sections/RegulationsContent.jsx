@@ -33,7 +33,7 @@ const loadItems = async () => {
     title: r.title || "",
     authority: r.description || "",
     doc_type: r.doc_type || "",
-    enactedDate: r.enacted_date || null,
+    enactedDate: r.enacted_date && !Number.isNaN(Date.parse(r.enacted_date)) ? r.enacted_date : null,
     url: r.url || null,
   }));
 };
