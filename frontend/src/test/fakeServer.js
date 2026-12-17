@@ -79,7 +79,8 @@ const json = (status, body) =>
  * `minPasswordLength` : politique de mot de passe du projet, plus stricte que l'interface.
  * `latencyMs` : délai avant chaque réponse, pour observer les états d'attente.
  * `failingRequests` : requêtes (« PUT /auth/v1/user », « POST /api/v1/chat/ ») qui échouent en erreur 500.
- * `regulations` : textes renvoyés par `GET /regulations/`, au format de l'API.
+ * `regulations` : textes renvoyés par `GET /regulations/`, au format de l'API,
+ * relus à chaque appel : un test peut les modifier entre deux chargements.
  * Côté API RegChat, seuls `POST /chat/` (réponse fixe) et `GET /regulations/` répondent.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */

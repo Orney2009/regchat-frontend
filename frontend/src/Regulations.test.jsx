@@ -245,14 +245,15 @@ describe("Répertoire réglementaire", () => {
     expect(requests.filter((r) => r.path === "/api/v1/regulations/")).toHaveLength(2);
   });
 
-  it("ne recharge pas la liste pour un lien encore valable", async () => {
-    vi.spyOn(window, "open").mockImplementation(() => null);
+  it("ouvre directement un lien encore valable, sans recharger la liste", async () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
     const { requests } = installFakeServer({ regulations: REGULATIONS });
     const user = await renderApp("/regulations");
     await screen.findByRole("heading", { name: REGULATIONS[0].title });
 
     await user.click(within(card(REGULATIONS[0].title)).getByRole("button", { name: "Consulter" }));
 
+    expect(open).toHaveBeenCalledWith(REGULATIONS[0].url, "_blank", "noopener,noreferrer");
     expect(requests.filter((r) => r.path === "/api/v1/regulations/")).toHaveLength(1);
   });
 
