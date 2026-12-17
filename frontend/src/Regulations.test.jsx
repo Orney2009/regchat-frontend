@@ -62,6 +62,7 @@ describe("Répertoire réglementaire", () => {
     await user.type(screen.getByRole("searchbox", { name: "Recherche juridique" }), "decentralisation");
 
     expect(cardTitles()).toEqual(["Loi relative à la décentralisation"]);
+    expect(screen.getByRole("status")).toHaveTextContent("1 texte");
   });
 
   it("cherche aussi dans le domaine et l'autorité émettrice", async () => {
@@ -103,7 +104,7 @@ describe("Répertoire réglementaire", () => {
     await user.type(screen.getByRole("searchbox", { name: "Recherche juridique" }), "zonage");
 
     expect(cardTitles()).toEqual([]);
-    expect(screen.getByText("Aucun texte ne correspond à « zonage ».")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Aucun texte ne correspond à « zonage ».");
   });
 
   it("signale l'onglet actif aux technologies d'assistance", async () => {
@@ -121,7 +122,7 @@ describe("Répertoire réglementaire", () => {
 
     await user.click(screen.getByRole("button", { name: "Arrêtés" }));
 
-    expect(screen.getByText("Aucun texte dans cette catégorie.")).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Aucun texte dans cette catégorie.");
   });
 
   it.each([

@@ -60,6 +60,14 @@ const RegulationsContent = () => {
 
   const filteredItems = items.filter((i) => i.doc_type === activeFilter && matchesQuery(i, query));
 
+  const trimmedQuery = query.trim();
+  const resultsSummary =
+    filteredItems.length > 0
+      ? `${filteredItems.length} texte${filteredItems.length > 1 ? "s" : ""}`
+      : trimmedQuery
+        ? `Aucun texte ne correspond à « ${trimmedQuery} ».`
+        : "Aucun texte dans cette catégorie.";
+
   const totalPages = Math.ceil(filteredItems.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
@@ -128,6 +136,12 @@ const RegulationsContent = () => {
         ))}
       </div>
 
+      {!isLoading && !hasError && (
+        <p role="status" className="text-caption text-on-surface-variant mb-md">
+          {resultsSummary}
+        </p>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
         {isLoading ? (
           <div className="col-span-full text-center py-md">Chargement...</div>
@@ -137,14 +151,6 @@ const RegulationsContent = () => {
           </p>
         ) : (
             <>
-              {paginatedItems.length === 0 && (
-                <p className="col-span-full text-center text-on-surface-variant py-md">
-                  {query.trim()
-                    ? `Aucun texte ne correspond à « ${query.trim()} ».`
-                    : "Aucun texte dans cette catégorie."}
-                </p>
-              )}
-
               {paginatedItems.map((card) => (
                 <article
                   key={card.id}
