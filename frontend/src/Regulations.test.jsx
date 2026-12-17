@@ -39,7 +39,7 @@ describe("Répertoire réglementaire", () => {
     vi.restoreAllMocks();
   });
 
-  it("ne montre plus les contenus de maquette sans données derrière", async () => {
+  it("ne montre que des contenus issus de l'API, sans texte de maquette", async () => {
     await openRegulations();
 
     for (const text of [
