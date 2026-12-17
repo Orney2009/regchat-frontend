@@ -15,7 +15,7 @@ const TABS = [
 const matchesQuery = (item, query) => {
   const needle = normalize(query.trim());
   if (!needle) return true;
-  return [item.title, item.category, item.description].some((field) => normalize(field).includes(needle));
+  return [item.title, item.domain, item.authority].some((field) => normalize(field).includes(needle));
 };
 
 const RegulationsContent = () => {
@@ -37,9 +37,9 @@ const RegulationsContent = () => {
         const data = await getRegulations();
         const mapped = (data || []).map((r) => ({
           id: r.id || r.title,
-          category: r.domain || "",
+          domain: r.domain || "",
           title: r.title || "",
-          description: r.description || "",
+          authority: r.description || "",
           doc_type: r.doc_type || "",
           url: r.url || null,
         }));
@@ -161,7 +161,7 @@ const RegulationsContent = () => {
                   <div className="h-1 bg-secondary w-1/4 group-hover:w-full transition-all duration-300"></div>
                   <div className="p-lg flex-1">
                     <div className="flex justify-between items-start mb-md">
-                      <span className="text-[10px] font-label-bold text-secondary uppercase tracking-tighter">{card.category}</span>
+                      <span className="text-[10px] font-label-bold text-secondary uppercase tracking-tighter">{card.domain}</span>
                       <span className="material-symbols-outlined text-outline text-md" aria-hidden="true">
                         description
                       </span>
@@ -169,7 +169,7 @@ const RegulationsContent = () => {
                     <h4 id={`${cardIdPrefix}-${index}`} className="font-h3 text-body-lg text-primary mb-sm">
                       {card.title}
                     </h4>
-                    <p className="text-on-surface-variant font-body-md text-sm mb-lg line-clamp-3">{card.description}</p>
+                    <p className="text-on-surface-variant font-body-md text-sm mb-lg line-clamp-3">{card.authority}</p>
                   </div>
                   <div className="p-lg pt-0">
                     <button
