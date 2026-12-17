@@ -18,9 +18,6 @@ const HomeCtaSection = () => {
               >
                 Commencer maintenant
               </Link>
-              <a className="border border-white/30 text-white px-8 py-4 rounded-lg font-label-bold hover:bg-white/10 transition-colors" href="#">
-                Contacter un expert
-              </a>
             </div>
           </div>
         </div>

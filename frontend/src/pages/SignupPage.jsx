@@ -31,8 +31,6 @@ const countries = [
   ["Other", "Autre pays..."],
 ];
 
-const footerLinks = ["Mentions Légales", "Confidentialité", "Contact"];
-
 const SignupPage = () => {
   const { signUp, isSupabaseEnabled } = useAuth();
   const [form, setForm] = useState({
@@ -289,18 +287,6 @@ const SignupPage = () => {
           <div className="flex flex-col gap-xs items-center md:items-start">
             <span className="font-label-bold text-label-bold text-primary">RegChat</span>
             <p className="font-caption text-caption text-on-surface-variant">© 2026 RegChat · Outil d'aide à la décision, sans valeur d'avis juridique</p>
-          </div>
-
-          <div className="flex gap-lg">
-            {footerLinks.map((label) => (
-              <a
-                key={label}
-                className="font-caption text-caption text-on-surface-variant dark:text-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-opacity opacity-80 hover:opacity-100"
-                href="#"
-              >
-                {label}
-              </a>
-            ))}
           </div>
         </div>
       </footer>
