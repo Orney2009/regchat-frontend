@@ -15,7 +15,7 @@ const HomeHeroSection = () => {
       <div className="container mx-auto px-8 relative z-10 max-w-7xl">
         <div className="max-w-2xl">
           <span className="inline-block px-4 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary-fixed text-caption font-label-bold mb-md uppercase tracking-widest">
-            Innovation Institutionnelle
+            Assistant réglementaire
           </span>
 
           <h1 className="font-h1 text-h1 text-white mb-lg leading-tight">
