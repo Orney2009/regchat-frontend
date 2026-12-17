@@ -79,7 +79,9 @@ const json = (status, body) =>
  * `minPasswordLength` : politique de mot de passe du projet, plus stricte que l'interface.
  * `latencyMs` : délai avant chaque réponse, pour observer les états d'attente.
  * `failingRequests` : requêtes (« PUT /auth/v1/user », « POST /api/v1/chat/ ») qui échouent en erreur 500.
- * Côté API RegChat, seul `POST /chat/` répond, avec une réponse fixe.
+ * `regulations` : textes renvoyés par `GET /regulations/`, au format de l'API,
+ * relus à chaque appel : un test peut les modifier entre deux chargements.
+ * Côté API RegChat, seuls `POST /chat/` (réponse fixe) et `GET /regulations/` répondent.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
 export const installFakeServer = ({
@@ -91,6 +93,7 @@ export const installFakeServer = ({
   minPasswordLength = 6,
   failingRequests = [],
   latencyMs = 0,
+  regulations = [],
 } = {}) => {
   const requests = [];
 
@@ -103,9 +106,10 @@ export const installFakeServer = ({
     const api = new URL(import.meta.env.VITE_API_BASE_URL);
     const isRegChatApi = url.origin === api.origin;
     const isChatRoute = method === "POST" && url.pathname === `${api.pathname}/chat/`;
+    const isRegulationsRoute = method === "GET" && url.pathname === `${api.pathname}/regulations/`;
     // Vérifié avant `unreachable` : sinon un appel imprévu à l'API passerait
     // pour une simple panne réseau, que l'application sait afficher.
-    if ((isRegChatApi && !isChatRoute) || (!isRegChatApi && url.origin !== SUPABASE_URL)) {
+    if ((isRegChatApi && !isChatRoute && !isRegulationsRoute) || (!isRegChatApi && url.origin !== SUPABASE_URL)) {
       throw new Error(`Appel réseau inattendu : ${method} ${url.href}`);
     }
     if (latencyMs) {
@@ -127,6 +131,10 @@ export const installFakeServer = ({
         model_used: "test",
         isMarkdown: true,
       });
+    }
+
+    if (isRegulationsRoute) {
+      return json(200, regulations);
     }
 
     if (url.pathname === "/auth/v1/token" && url.searchParams.get("grant_type") === "password") {
