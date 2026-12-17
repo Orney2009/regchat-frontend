@@ -20,6 +20,15 @@ describe("Domaine réglementaire des questions", () => {
     expect(chatRequest(requests)).not.toHaveProperty("domain");
   });
 
+  it("cherche dans tous les domaines quand le domaine configuré est blanc", async () => {
+    vi.stubEnv("VITE_CHAT_DOMAIN", "  ");
+    const { requests } = installFakeSupabase();
+
+    await askQuestion();
+
+    expect(chatRequest(requests)).not.toHaveProperty("domain");
+  });
+
   it("se limite au domaine configuré quand il y en a un", async () => {
     vi.stubEnv("VITE_CHAT_DOMAIN", "permis-construire");
     const { requests } = installFakeSupabase();
