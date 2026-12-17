@@ -107,21 +107,25 @@ const RegulationsContent = () => {
     setCurrentPage(1);
   };
 
-  // L'ouverture après le rechargement reste rattachée au clic tant que la
-  // réponse arrive dans les quelques secondes d'activation accordées par les
-  // navigateurs ; au-delà, le bloqueur de fenêtres peut l'empêcher.
   const handleConsult = async (card) => {
     if (!isStale(loadedAtRef.current)) {
       openPdf(card.url);
       return;
     }
+    // Safari bloque un window.open lancé après un await : l'onglet est ouvert
+    // pendant le clic, puis reçoit l'URL renouvelée. L'opener est coupé avant
+    // de quitter about:blank, ce qui garde la protection de noopener.
+    const tab = window.open("", "_blank");
+    if (tab) tab.opener = null;
     try {
       const fresh = await loadItems();
       setItems(fresh);
       loadedAtRef.current = now();
       const freshUrl = fresh.find((item) => item.id === card.id)?.url;
-      if (freshUrl) openPdf(freshUrl);
+      if (freshUrl && tab) tab.location.href = freshUrl;
+      else tab?.close();
     } catch {
+      tab?.close();
       setHasError(true);
     }
   };

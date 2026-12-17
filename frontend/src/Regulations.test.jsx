@@ -170,9 +170,10 @@ describe("Répertoire réglementaire", () => {
     );
   });
 
-  it("recharge les liens signés, valables une heure, avant d'ouvrir un PDF chargé depuis plus de 55 minutes", async () => {
+  it("ouvre l'onglet pendant le clic puis y charge le lien renouvelé quand la liste a plus de 55 minutes", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
-    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    const tab = { opener: window, location: { href: "" }, close: vi.fn() };
+    vi.spyOn(window, "open").mockImplementation(() => tab);
     const laws = [regulation({ title: "Loi portant code foncier et domanial" })];
     const { requests } = installFakeServer({ regulations: laws });
     const user = await renderApp("/regulations");
@@ -183,12 +184,9 @@ describe("Répertoire réglementaire", () => {
     await user.click(within(card(laws[0].title)).getByRole("button", { name: "Consulter" }));
 
     await vi.waitFor(() =>
-      expect(open).toHaveBeenCalledWith(
-        "https://stockage.test/texte.pdf?token=nouveau",
-        "_blank",
-        "noopener,noreferrer",
-      ),
+      expect(tab.location.href).toBe("https://stockage.test/texte.pdf?token=nouveau"),
     );
+    expect(tab.opener).toBeNull();
     expect(requests.filter((r) => r.path === "/api/v1/regulations/")).toHaveLength(2);
   });
 
