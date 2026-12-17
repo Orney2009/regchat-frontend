@@ -4,9 +4,14 @@ import { installFakeServer } from "./test/fakeServer";
 import { renderApp } from "./test/renderApp";
 
 // RegChat est un outil privé : toute mention laissant croire à un service de
-// l'État, ou à un autre nom de produit, peut tromper l'utilisateur.
+// l'État, ou à un autre nom de produit, peut tromper l'utilisateur. Des racines
+// plutôt que des formes exactes, pour attraper accords et traductions.
 const FAUSSES_MENTIONS =
-  /urbanplan|urbanassist|urban assistant|urban ai|government|gouvernement|portail national|minist[èe]re|plateforme officielle|services gouvernementaux|institutional/i;
+  /urbanplan|urban ?assist|urban ai|gouvern|government|portail national|minist[èe]r|ministry|institution|officiel|official/i;
+
+// Citer le Journal officiel comme source des textes est légitime : c'est là
+// que la réglementation est publiée.
+const MENTIONS_LEGITIMES = /journal officiel/gi;
 
 const textesAffiches = () => [
   document.body.textContent,
@@ -19,7 +24,9 @@ const verifierMarque = async (path) => {
   await renderApp(path);
   expect((await screen.findAllByText(/regchat/i)).length).toBeGreaterThan(0);
 
-  const fausses = textesAffiches().filter((texte) => FAUSSES_MENTIONS.test(texte));
+  const fausses = textesAffiches()
+    .map((texte) => texte.replace(MENTIONS_LEGITIMES, ""))
+    .filter((texte) => FAUSSES_MENTIONS.test(texte));
   expect(fausses.map((texte) => texte.match(FAUSSES_MENTIONS)[0])).toEqual([]);
 };
 
