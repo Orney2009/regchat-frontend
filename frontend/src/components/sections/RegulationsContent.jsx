@@ -152,6 +152,9 @@ const RegulationsContent = () => {
 
   return (
     <div className="max-w-[1200px] mx-auto w-full px-lg py-xl">
+      {/* Un lien renouvelé est chargé depuis cette page, pas par window.open avec
+          noreferrer : sans cette politique, l'adresse de la page partirait vers le stockage. */}
+      <meta name="referrer" content="no-referrer" />
       <div className="mb-lg">
         <h2 className="font-h1 text-h1 text-primary mb-xs flex flex-start">Répertoire Réglementaire</h2>
         <div className="h-1 w-24 bg-secondary rounded-full"></div>

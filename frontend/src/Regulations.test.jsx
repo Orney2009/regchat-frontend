@@ -242,6 +242,12 @@ describe("Répertoire réglementaire", () => {
     expect(await screen.findByText(/Autorisez les fenêtres pop-up/)).toHaveAttribute("role", "alert");
   });
 
+  it("ne transmet pas l'adresse de la page au stockage des PDF", async () => {
+    await openRegulations();
+
+    expect(document.head.querySelector('meta[name="referrer"]')).toHaveAttribute("content", "no-referrer");
+  });
+
   it("n'ouvre qu'un onglet sur un double clic pendant le rechargement", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const tab = { opener: window, location: { href: "" }, close: vi.fn() };
