@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { installFakeServer } from "./test/fakeServer";
+import { ALL_PAGES } from "./test/pages";
 import { renderApp } from "./test/renderApp";
 
 // RegChat est un outil privé : toute mention laissant croire à un service de
@@ -31,19 +32,7 @@ const verifierMarque = async (path) => {
 };
 
 describe("Marque RegChat", () => {
-  it("l'accueil ne se présente pas comme un service de l'État", async () => {
-    await verifierMarque("/");
-  });
-
-  it("l'inscription ne se présente pas comme un service de l'État", async () => {
-    await verifierMarque("/signup");
-  });
-
-  it("le chat ne se présente pas sous un autre nom", async () => {
-    await verifierMarque("/chat");
-  });
-
-  it("les textes réglementaires ne se présentent pas comme un service de l'État", async () => {
-    await verifierMarque("/regulations");
+  it.each(ALL_PAGES)("%s ne se présente ni comme un service de l'État, ni sous un autre nom", async (path) => {
+    await verifierMarque(path);
   });
 });
