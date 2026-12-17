@@ -23,7 +23,7 @@ const REGULATIONS = [
 const openRegulations = async (regulations = REGULATIONS) => {
   installFakeServer({ regulations });
   const user = await renderApp("/regulations");
-  await screen.findByRole("heading", { name: REGULATIONS[0].title });
+  await screen.findByRole("heading", { name: regulations[0].title });
   return user;
 };
 
@@ -83,6 +83,18 @@ describe("Répertoire réglementaire", () => {
     await user.click(screen.getByRole("button", { name: "Décrets" }));
 
     expect(cardTitles()).toEqual(["Décret fixant les règles d'urbanisme"]);
+  });
+
+  it("revient à la première page quand la recherche change", async () => {
+    const laws = Array.from({ length: 7 }, (_, i) => regulation({ title: `Loi n° ${i + 1}` }));
+    const user = await openRegulations(laws);
+
+    await user.click(screen.getByRole("button", { name: "2" }));
+    expect(cardTitles()).toEqual(["Loi n° 6", "Loi n° 7"]);
+
+    await user.type(screen.getByRole("searchbox", { name: "Recherche juridique" }), "n° 3");
+
+    expect(cardTitles()).toEqual(["Loi n° 3"]);
   });
 
   it("indique qu'aucun texte ne correspond à la recherche", async () => {
