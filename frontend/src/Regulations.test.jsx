@@ -170,6 +170,39 @@ describe("Répertoire réglementaire", () => {
     );
   });
 
+  it("recharge les liens signés, valables une heure, avant d'ouvrir un PDF chargé depuis plus de 55 minutes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    const laws = [regulation({ title: "Loi portant code foncier et domanial" })];
+    const { requests } = installFakeServer({ regulations: laws });
+    const user = await renderApp("/regulations");
+    await screen.findByRole("heading", { name: laws[0].title });
+
+    laws[0].url = "https://stockage.test/texte.pdf?token=nouveau";
+    vi.setSystemTime(Date.now() + 56 * 60 * 1000);
+    await user.click(within(card(laws[0].title)).getByRole("button", { name: "Consulter" }));
+
+    await vi.waitFor(() =>
+      expect(open).toHaveBeenCalledWith(
+        "https://stockage.test/texte.pdf?token=nouveau",
+        "_blank",
+        "noopener,noreferrer",
+      ),
+    );
+    expect(requests.filter((r) => r.path === "/api/v1/regulations/")).toHaveLength(2);
+  });
+
+  it("ne recharge pas la liste pour un lien encore valable", async () => {
+    vi.spyOn(window, "open").mockImplementation(() => null);
+    const { requests } = installFakeServer({ regulations: REGULATIONS });
+    const user = await renderApp("/regulations");
+    await screen.findByRole("heading", { name: REGULATIONS[0].title });
+
+    await user.click(within(card(REGULATIONS[0].title)).getByRole("button", { name: "Consulter" }));
+
+    expect(requests.filter((r) => r.path === "/api/v1/regulations/")).toHaveLength(1);
+  });
+
   it("remplace « Consulter » par un bouton désactivé quand le texte n'a pas de PDF", async () => {
     await openRegulations();
 

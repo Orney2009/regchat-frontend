@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { getRegulations } from "../../utils/regulationsService";
 import Pagination from "../ui/Pagination";
 
@@ -21,6 +21,25 @@ const TABS = [
 // fuseau à l'ouest de Greenwich n'affiche la veille.
 const enactedDateFormat = new Intl.DateTimeFormat("fr-FR", { dateStyle: "long", timeZone: "UTC" });
 
+// Le backend signe les URL des PDF pour une heure ; au-delà de 55 min on
+// recharge la liste avant d'ouvrir, plutôt que d'ouvrir un lien expiré.
+const SIGNED_URL_MAX_AGE_MS = 55 * 60 * 1000;
+
+const loadItems = async () => {
+  const data = await getRegulations();
+  return (data || []).map((r) => ({
+    id: r.id || r.title,
+    domain: r.domain || "",
+    title: r.title || "",
+    authority: r.description || "",
+    doc_type: r.doc_type || "",
+    enactedDate: r.enacted_date || null,
+    url: r.url || null,
+  }));
+};
+
+const openPdf = (url) => window.open(url, "_blank", "noopener,noreferrer");
+
 const matchesQuery = (item, query) => {
   const needle = normalize(query.trim());
   if (!needle) return true;
@@ -30,6 +49,7 @@ const matchesQuery = (item, query) => {
 const RegulationsContent = () => {
   const cardIdPrefix = useId();
   const [items, setItems] = useState([]);
+  const loadedAtRef = useRef(0);
   const [activeFilter, setActiveFilter] = useState("loi");
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -43,18 +63,10 @@ const RegulationsContent = () => {
       setIsLoading(true);
       setHasError(false);
       try {
-        const data = await getRegulations();
-        const mapped = (data || []).map((r) => ({
-          id: r.id || r.title,
-          domain: r.domain || "",
-          title: r.title || "",
-          authority: r.description || "",
-          doc_type: r.doc_type || "",
-          enactedDate: r.enacted_date || null,
-          url: r.url || null,
-        }));
+        const loaded = await loadItems();
         if (!mounted) return;
-        setItems(mapped);
+        setItems(loaded);
+        loadedAtRef.current = Date.now();
       } catch {
         if (!mounted) return;
         setHasError(true);
@@ -87,6 +99,25 @@ const RegulationsContent = () => {
   const handleFilter = (filter) => {
     setActiveFilter(filter);
     setCurrentPage(1);
+  };
+
+  // L'ouverture après le rechargement reste rattachée au clic tant que la
+  // réponse arrive dans les quelques secondes d'activation accordées par les
+  // navigateurs ; au-delà, le bloqueur de fenêtres peut l'empêcher.
+  const handleConsult = async (card) => {
+    if (Date.now() - loadedAtRef.current < SIGNED_URL_MAX_AGE_MS) {
+      openPdf(card.url);
+      return;
+    }
+    try {
+      const fresh = await loadItems();
+      setItems(fresh);
+      loadedAtRef.current = Date.now();
+      const freshUrl = fresh.find((item) => item.id === card.id)?.url;
+      if (freshUrl) openPdf(freshUrl);
+    } catch {
+      setHasError(true);
+    }
   };
 
   const handleQuery = (event) => {
@@ -194,7 +225,7 @@ const RegulationsContent = () => {
                     <button
                       type="button"
                       disabled={!card.url}
-                      onClick={() => window.open(card.url, "_blank", "noopener,noreferrer")}
+                      onClick={() => handleConsult(card)}
                       className="w-full bg-primary text-white py-sm font-label-bold text-xs uppercase tracking-widest hover:bg-primary-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
                     >
                       {card.url ? "Consulter" : "PDF indisponible"}

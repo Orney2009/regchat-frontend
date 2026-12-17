@@ -6,6 +6,7 @@ afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
   vi.restoreAllMocks()
+  vi.useRealTimers()
   vi.unstubAllEnvs()
   window.localStorage.clear()
   window.sessionStorage.clear()
