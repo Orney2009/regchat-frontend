@@ -200,6 +200,8 @@ describe("Répertoire réglementaire", () => {
   it.each([
     [
       "le rechargement échoue",
+      // Remplace le faux serveur une fois la page chargée : seul le
+      // rechargement déclenché par le clic échoue.
       () => installFakeServer({ failingRequests: ["GET /api/v1/regulations/"] }),
       "Le PDF n'a pas pu être ouvert. Réessayez dans un instant.",
     ],
