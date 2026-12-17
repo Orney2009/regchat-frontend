@@ -75,7 +75,7 @@ const SignupPage = () => {
     }
 
     if (!form.acceptedTerms) {
-      setErrorMessage("Veuillez accepter les conditions d'utilisation.");
+      setErrorMessage("Veuillez accepter l'utilisation de vos données pour créer votre compte.");
       return;
     }
 
@@ -251,13 +251,14 @@ const SignupPage = () => {
               <div className="flex items-start gap-md pt-sm">
                 <input
                   checked={form.acceptedTerms}
+                  id="acceptedTerms"
                   className="mt-1 rounded border-outline-variant accent-primary focus:ring-primary"
                   onChange={updateField("acceptedTerms")}
                   type="checkbox"
                 />
-                <p className="font-caption text-caption text-on-surface-variant">
-                  J'accepte les <a className="text-secondary underline" href="#">conditions générales d'utilisation</a> et la politique de protection des données personnelles de RegChat.
-                </p>
+                <label className="font-caption text-caption text-on-surface-variant" htmlFor="acceptedTerms">
+                  J'accepte que mes données soient utilisées pour gérer mon compte RegChat.
+                </label>
               </div>
 
               <button
