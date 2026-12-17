@@ -6,6 +6,12 @@ import Pagination from "../ui/Pagination";
 const normalize = (text) =>
   text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
+const TABS = [
+  { docType: "loi", label: "Lois" },
+  { docType: "decret", label: "Décrets" },
+  { docType: "arrete", label: "Arrêtés" },
+];
+
 const matchesQuery = (item, query) => {
   const needle = normalize(query.trim());
   if (!needle) return true;
@@ -102,36 +108,21 @@ const RegulationsContent = () => {
       </div>
 
       <div className="flex border-b border-outline-variant mb-lg space-x-xl overflow-x-auto">
-        <button
-          onClick={() => handleFilter("loi")}
-          className={`pb-md border-b-2 uppercase tracking-widest whitespace-nowrap font-label-bold text-sm ${
-            activeFilter === "loi"
-              ? "border-primary text-primary"
-              : "border-transparent text-outline hover:text-primary transition-colors"
-          }`}
-        >
-          Lois
-        </button>
-        <button
-          onClick={() => handleFilter("decret")}
-          className={`pb-md border-b-2 uppercase tracking-widest whitespace-nowrap font-label-bold text-sm ${
-            activeFilter === "decret"
-              ? "border-primary text-primary"
-              : "border-transparent text-outline hover:text-primary transition-colors"
-          }`}
-        >
-          Décrets
-        </button>
-        <button
-          onClick={() => handleFilter("arrete")}
-          className={`pb-md border-b-2 uppercase tracking-widest whitespace-nowrap font-label-bold text-sm ${
-            activeFilter === "arrete"
-              ? "border-primary text-primary"
-              : "border-transparent text-outline hover:text-primary transition-colors"
-          }`}
-        >
-          Arrêtés
-        </button>
+        {TABS.map((tab) => (
+          <button
+            key={tab.docType}
+            type="button"
+            aria-pressed={activeFilter === tab.docType}
+            onClick={() => handleFilter(tab.docType)}
+            className={`pb-md border-b-2 uppercase tracking-widest whitespace-nowrap font-label-bold text-sm ${
+              activeFilter === tab.docType
+                ? "border-primary text-primary"
+                : "border-transparent text-outline hover:text-primary transition-colors"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">

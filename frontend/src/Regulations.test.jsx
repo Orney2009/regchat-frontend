@@ -94,6 +94,16 @@ describe("Répertoire réglementaire", () => {
     expect(screen.getByText("Aucun texte ne correspond à « zonage ».")).toBeInTheDocument();
   });
 
+  it("signale l'onglet actif aux technologies d'assistance", async () => {
+    const user = await openRegulations();
+
+    expect(screen.getByRole("button", { name: "Lois" })).toHaveAttribute("aria-pressed", "true");
+    await user.click(screen.getByRole("button", { name: "Décrets" }));
+
+    expect(screen.getByRole("button", { name: "Décrets" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Lois" })).toHaveAttribute("aria-pressed", "false");
+  });
+
   it("indique qu'un onglet ne contient aucun texte", async () => {
     const user = await openRegulations();
 
