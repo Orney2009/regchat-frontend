@@ -32,7 +32,7 @@ const cardTitles = () =>
     .queryAllByRole("article")
     .map((article) => within(article).getByRole("heading").textContent);
 
-const card = (title) => screen.getByRole("heading", { name: title }).closest("article");
+const card = (title) => screen.getByRole("article", { name: title });
 
 describe("Répertoire réglementaire", () => {
   afterEach(() => {

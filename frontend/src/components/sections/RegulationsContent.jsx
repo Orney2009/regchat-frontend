@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { getRegulations } from "../../utils/regulationsService";
 import Pagination from "../ui/Pagination";
 
@@ -19,6 +19,7 @@ const matchesQuery = (item, query) => {
 };
 
 const RegulationsContent = () => {
+  const cardIdPrefix = useId();
   const [items, setItems] = useState([]);
   const [activeFilter, setActiveFilter] = useState("loi");
   const [query, setQuery] = useState("");
@@ -151,9 +152,10 @@ const RegulationsContent = () => {
           </p>
         ) : (
             <>
-              {paginatedItems.map((card) => (
+              {paginatedItems.map((card, index) => (
                 <article
                   key={card.id}
+                  aria-labelledby={`${cardIdPrefix}-${index}`}
                   className="bg-surface-container-lowest border border-outline-variant hover:border-primary-container transition-all hover:shadow-lg group flex flex-col"
                 >
                   <div className="h-1 bg-secondary w-1/4 group-hover:w-full transition-all duration-300"></div>
@@ -164,7 +166,9 @@ const RegulationsContent = () => {
                         description
                       </span>
                     </div>
-                    <h4 className="font-h3 text-body-lg text-primary mb-sm">{card.title}</h4>
+                    <h4 id={`${cardIdPrefix}-${index}`} className="font-h3 text-body-lg text-primary mb-sm">
+                      {card.title}
+                    </h4>
                     <p className="text-on-surface-variant font-body-md text-sm mb-lg line-clamp-3">{card.description}</p>
                   </div>
                   <div className="p-lg pt-0">
