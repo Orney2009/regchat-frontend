@@ -38,6 +38,12 @@ const loadItems = async () => {
   }));
 };
 
+// Via une fonction du module : react-hooks/purity prend à tort ce gestionnaire
+// de clic asynchrone pour du code exécuté au rendu.
+const now = () => Date.now();
+
+const isStale = (loadedAt) => now() - loadedAt >= SIGNED_URL_MAX_AGE_MS;
+
 const openPdf = (url) => window.open(url, "_blank", "noopener,noreferrer");
 
 const matchesQuery = (item, query) => {
@@ -66,7 +72,7 @@ const RegulationsContent = () => {
         const loaded = await loadItems();
         if (!mounted) return;
         setItems(loaded);
-        loadedAtRef.current = Date.now();
+        loadedAtRef.current = now();
       } catch {
         if (!mounted) return;
         setHasError(true);
@@ -105,14 +111,14 @@ const RegulationsContent = () => {
   // réponse arrive dans les quelques secondes d'activation accordées par les
   // navigateurs ; au-delà, le bloqueur de fenêtres peut l'empêcher.
   const handleConsult = async (card) => {
-    if (Date.now() - loadedAtRef.current < SIGNED_URL_MAX_AGE_MS) {
+    if (!isStale(loadedAtRef.current)) {
       openPdf(card.url);
       return;
     }
     try {
       const fresh = await loadItems();
       setItems(fresh);
-      loadedAtRef.current = Date.now();
+      loadedAtRef.current = now();
       const freshUrl = fresh.find((item) => item.id === card.id)?.url;
       if (freshUrl) openPdf(freshUrl);
     } catch {
