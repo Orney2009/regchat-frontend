@@ -1,6 +1,6 @@
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
-import { useChat } from "../context/ChatContext";
+import { useAuth } from "../context/useAuth";
+import { useChat } from "../context/useChat";
 
 /** Ferme la session Supabase, oublie la conversation en cours et revient à l'accueil. */
 export const useLogout = () => {

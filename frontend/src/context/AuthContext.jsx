@@ -1,12 +1,11 @@
-import { createContext, useContext, useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { clearStoredSession, setRememberSession, storedAccessToken } from "../config/authStorage";
 import {
   getPasswordRecoveryStatus,
   subscribeToPasswordRecovery,
 } from "../config/passwordRecovery";
 import { supabase } from "../config/supabaseClient";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./useAuth";
 
 export const AuthProvider = ({ children }) => {
   const [session, setSession] = useState(null);
@@ -19,7 +18,6 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     if (!supabase) {
-      setIsLoading(false);
       return undefined;
     }
 
@@ -173,14 +171,4 @@ export const AuthProvider = ({ children }) => {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error("useAuth must be used within AuthProvider");
-  }
-
-  return context;
 };

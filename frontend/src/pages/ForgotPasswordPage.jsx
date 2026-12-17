@@ -8,7 +8,7 @@ import AuthCard, {
   authLinkClassName,
   authSubmitClassName,
 } from "../components/auth/AuthCard";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { isEmailInputError, toPasswordResetErrorMessage } from "../utils/authErrors";
 
 const ForgotPasswordPage = () => {

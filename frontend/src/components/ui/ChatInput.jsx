@@ -58,7 +58,7 @@ const ChatInput = ({
 
         {/* Disclaimer */}
         <p className="text-center text-caption text-stone-400 mt-md">
-          Urban AI can provide official regulatory text but does not replace legal counsel.
+          RegChat cite les textes réglementaires mais ne remplace pas un conseil juridique.
         </p>
       </div>
     </div>

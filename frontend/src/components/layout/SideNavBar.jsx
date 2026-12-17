@@ -1,8 +1,8 @@
 import Button from "../ui/Button";
 import logo from "../../assets/logo.png";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
-import { useChat } from "../../context/ChatContext";
+import { useAuth } from "../../context/useAuth";
+import { useChat } from "../../context/useChat";
 import { useLogout } from "../../hooks/useLogout";
 
 const NavItem = ({ icon, label, active = false, onClick = () => {} }) => {
@@ -64,7 +64,7 @@ export const SideNavContent = ({ activeLabel = null, onNavigate = () => {} }) =>
       <Link className="block px-6 mb-10" onClick={onNavigate} to="/">
         <div className="flex items-center gap-3 mb-2">
           <img
-            alt="Government Seal"
+            alt=""
             className="w-8 h-8 rounded-sm object-cover"
             src={logo}
           />
