@@ -1,6 +1,7 @@
 import { vi } from "vitest";
 
 const SUPABASE_URL = "http://supabase.test";
+const API_URL = "http://api.test";
 
 const toBase64Url = (value) =>
   btoa(JSON.stringify(value)).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
@@ -79,6 +80,7 @@ const json = (status, body) =>
  * `minPasswordLength` : politique de mot de passe du projet, plus stricte que l'interface.
  * `latencyMs` : délai avant chaque réponse, pour observer les états d'attente.
  * `failingRequests` : requêtes (« PUT /auth/v1/user ») qui échouent en erreur 500.
+ * L'API RegChat (`POST /api/v1/chat/`) répond aussi, avec une réponse fixe.
  * Les appels non prévus échouent, pour qu'un test ne parle jamais au vrai réseau.
  */
 export const installFakeSupabase = ({
@@ -98,6 +100,16 @@ export const installFakeSupabase = ({
     const body = init.body ? JSON.parse(init.body) : null;
     requests.push({ method: init.method ?? "GET", path: url.pathname, query: url.search, body });
 
+    if (url.origin === API_URL && url.pathname === "/api/v1/chat/") {
+      return json(200, {
+        answer: "Réponse de test.",
+        conversation_id: "conversation-test",
+        confidence: 0.9,
+        sources: [],
+        model_used: "test",
+        isMarkdown: true,
+      });
+    }
     if (url.origin !== SUPABASE_URL) {
       throw new Error(`Appel réseau inattendu : ${url.href}`);
     }

@@ -1,0 +1,31 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { installFakeSupabase } from "./test/fakeSupabase";
+import { chatInput, renderApp } from "./test/renderApp";
+
+const askQuestion = async () => {
+  const user = await renderApp("/chat");
+  await user.type(await chatInput(), "Distance minimale avec la limite séparative ?{Enter}");
+  await screen.findByText("Réponse de test.");
+};
+
+const chatRequest = (requests) => requests.find((r) => r.path === "/api/v1/chat/").body;
+
+describe("Domaine réglementaire des questions", () => {
+  it("cherche dans tous les domaines quand aucun n'est configuré", async () => {
+    const { requests } = installFakeSupabase();
+
+    await askQuestion();
+
+    expect(chatRequest(requests)).not.toHaveProperty("domain");
+  });
+
+  it("se limite au domaine configuré quand il y en a un", async () => {
+    vi.stubEnv("VITE_CHAT_DOMAIN", "permis-construire");
+    const { requests } = installFakeSupabase();
+
+    await askQuestion();
+
+    expect(chatRequest(requests).domain).toBe("permis-construire");
+  });
+});
