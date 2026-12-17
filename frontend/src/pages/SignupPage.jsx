@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/useAuth";
 import HomeTopNav from "../components/sections/home/HomeTopNav";
+import { LEGAL_NOTICE } from "../config/legalNotice";
 import { MIN_PASSWORD_LENGTH } from "../config/authRules";
 
 const signupBenefits = [
@@ -287,7 +288,7 @@ const SignupPage = () => {
         <div className="flex flex-col md:flex-row justify-between items-center px-xl py-lg w-full max-w-[1200px] mx-auto gap-md">
           <div className="flex flex-col gap-xs items-center md:items-start">
             <span className="font-label-bold text-label-bold text-primary">RegChat</span>
-            <p className="font-caption text-caption text-on-surface-variant">© 2026 RegChat · Outil d'aide à la décision, sans valeur d'avis juridique</p>
+            <p className="font-caption text-caption text-on-surface-variant">{LEGAL_NOTICE}</p>
           </div>
         </div>
       </footer>
