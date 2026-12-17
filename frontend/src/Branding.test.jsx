@@ -56,3 +56,13 @@ describe("Assistant du chat", () => {
     expect(await screen.findByText(/^RegChat •/)).toBeInTheDocument();
   });
 });
+
+describe("Textes réglementaires", () => {
+  it("ne garantissent pas une conformité que rien ne vérifie", async () => {
+    installFakeServer();
+    await renderApp("/regulations");
+
+    expect(await screen.findByText(/vérifiez toujours la version en vigueur/i)).toBeInTheDocument();
+    expect(screen.queryByText(/garanti|conformes? aux publications/i)).toBeNull();
+  });
+});

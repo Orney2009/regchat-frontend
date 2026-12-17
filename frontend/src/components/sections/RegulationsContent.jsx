@@ -234,13 +234,13 @@ const RegulationsContent = () => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-xl opacity-80 mb-xl">
         <div className="flex gap-md">
-          <span className="material-symbols-outlined text-primary" data-icon="verified_user">
-            verified_user
+          <span className="material-symbols-outlined text-primary" data-icon="menu_book">
+            menu_book
           </span>
           <div>
-            <h5 className="font-label-bold text-sm text-primary uppercase mb-xs">Authenticité Garantie</h5>
+            <h5 className="font-label-bold text-sm text-primary uppercase mb-xs">Sources</h5>
             <p className="text-caption leading-relaxed">
-              Tous les documents présentés sur cette plateforme sont conformes aux publications du Journal Officiel de la République du Bénin.
+              Textes issus du Journal officiel de la République du Bénin. Vérifiez toujours la version en vigueur.
             </p>
           </div>
         </div>
