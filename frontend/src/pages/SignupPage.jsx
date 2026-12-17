@@ -148,7 +148,7 @@ const SignupPage = () => {
 
             <div className="hidden lg:block rounded-xl overflow-hidden h-64 shadow-sm border border-outline-variant">
               <img
-                alt="Modern Benin Urban Landscape"
+                alt="Quartier urbain au Bénin"
                 className="w-full h-full object-cover"
                 src="https://lh3.googleusercontent.com/aida/ADBb0ugRt_VBerkKas79y8P4R00jAYpyO9OvPe23Xx9Vk0M9I_zrh2UfFfXMwLVNaVDXwkPEqSmjctkudxQ4XnRLCtoiUjhNN4Ev_tvZZVEdpH0hNTUgbW89YD0wJmV252S--tpx_ByVXIwMjUlrhLh93JKbcvCB0AZyjU9P44hCi9r6gMa4sVgShBw_9nIFDHGq_FZXJxZJaRjC59uhnYBIAgmRSbP9MPFEQGS05XDeyBUA_xFpa4TxV9v7FiM"
               />
