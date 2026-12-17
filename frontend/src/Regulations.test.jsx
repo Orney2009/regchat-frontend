@@ -242,6 +242,25 @@ describe("Répertoire réglementaire", () => {
     expect(await screen.findByText(/Autorisez les fenêtres pop-up/)).toHaveAttribute("role", "alert");
   });
 
+  it("désactive les autres PDF le temps de renouveler les liens", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const tab = { opener: window, location: { href: "" }, close: vi.fn() };
+    vi.spyOn(window, "open").mockImplementation(() => tab);
+    const laws = [regulation({ title: "Loi A" }), regulation({ title: "Loi B" })];
+    installFakeServer({ regulations: laws, latencyMs: 200 });
+    const user = await renderApp("/regulations");
+    await screen.findByRole("heading", { name: "Loi A" });
+
+    vi.setSystemTime(Date.now() + 56 * 60 * 1000);
+    const consultA = within(card("Loi A")).getByRole("button", { name: "Consulter" });
+    await user.click(consultA);
+
+    expect(consultA).toHaveAttribute("aria-busy", "true");
+    expect(within(card("Loi B")).getByRole("button", { name: "Consulter" })).toBeDisabled();
+    await vi.waitFor(() => expect(tab.location.href).not.toBe(""));
+    expect(within(card("Loi B")).getByRole("button", { name: "Consulter" })).toBeEnabled();
+  });
+
   it("ferme l'onglet en attente quand on quitte la page pendant le renouvellement", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     const tab = { opener: window, location: { href: "" }, close: vi.fn() };

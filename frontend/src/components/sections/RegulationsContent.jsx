@@ -63,6 +63,7 @@ const RegulationsContent = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
   const [consultError, setConsultError] = useState("");
+  const [refreshingId, setRefreshingId] = useState(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
@@ -130,6 +131,7 @@ const RegulationsContent = () => {
     // de quitter about:blank, ce qui garde la protection de noopener.
     if (isRefreshingRef.current) return;
     isRefreshingRef.current = true;
+    setRefreshingId(card.id);
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     pendingTabRef.current = tab;
@@ -155,6 +157,7 @@ const RegulationsContent = () => {
     } finally {
       if (pendingTabRef.current === tab) pendingTabRef.current = null;
       isRefreshingRef.current = false;
+      setRefreshingId(null);
     }
   };
 
@@ -271,7 +274,8 @@ const RegulationsContent = () => {
                 <div className="p-lg pt-0">
                   <button
                     type="button"
-                    disabled={!card.url}
+                    disabled={!card.url || refreshingId !== null}
+                    aria-busy={refreshingId === card.id}
                     onClick={() => handleConsult(card)}
                     className="w-full bg-primary text-white py-sm font-label-bold text-xs uppercase tracking-widest hover:bg-primary-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
                   >
