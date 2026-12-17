@@ -18,6 +18,16 @@ describe("Menu de navigation mobile", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("est la seule navigation mobile des textes règlementaires, sans icônes inopérantes", async () => {
+    installFakeSupabase();
+    await renderApp("/regulations");
+
+    await screen.findByRole("button", { name: "Ouvrir le menu" });
+    for (const icon of ["home", "history", "gavel", "map", "person"]) {
+      expect(screen.queryByRole("button", { name: icon })).not.toBeInTheDocument();
+    }
+  });
+
   it("s'ouvre en panneau et mène à la connexion pour un invité", async () => {
     installFakeSupabase();
     const user = await renderApp("/chat");
