@@ -220,70 +220,70 @@ const RegulationsContent = () => {
             Les textes réglementaires n'ont pas pu être chargés. Réessayez plus tard.
           </p>
         ) : (
-            <>
-              {paginatedItems.map((card, index) => (
-                <article
-                  key={card.id}
-                  aria-labelledby={`${cardIdPrefix}-${index}`}
-                  className="bg-surface-container-lowest border border-outline-variant hover:border-primary-container transition-all hover:shadow-lg group flex flex-col"
-                >
-                  <div className="h-1 bg-secondary w-1/4 group-hover:w-full transition-all duration-300"></div>
-                  <div className="p-lg flex-1">
-                    <div className="flex justify-between items-start mb-md">
-                      <span className="text-[10px] font-label-bold text-secondary uppercase tracking-tighter">{card.domain}</span>
-                      <span className="material-symbols-outlined text-outline text-md" aria-hidden="true">
-                        description
-                      </span>
-                    </div>
-                    <h4 id={`${cardIdPrefix}-${index}`} className="font-h3 text-body-lg text-primary mb-sm">
-                      {card.title}
-                    </h4>
-                    <p className="text-on-surface-variant font-body-md text-sm mb-xs line-clamp-3">{card.authority}</p>
-                    {card.enactedDate && (
-                      <p className="text-caption text-outline mb-lg">
-                        Adopté le{" "}
-                        <time dateTime={card.enactedDate}>
-                          {enactedDateFormat.format(new Date(card.enactedDate))}
-                        </time>
-                      </p>
-                    )}
+          <>
+            {paginatedItems.map((card, index) => (
+              <article
+                key={card.id}
+                aria-labelledby={`${cardIdPrefix}-${index}`}
+                className="bg-surface-container-lowest border border-outline-variant hover:border-primary-container transition-all hover:shadow-lg group flex flex-col"
+              >
+                <div className="h-1 bg-secondary w-1/4 group-hover:w-full transition-all duration-300"></div>
+                <div className="p-lg flex-1">
+                  <div className="flex justify-between items-start mb-md">
+                    <span className="text-[10px] font-label-bold text-secondary uppercase tracking-tighter">{card.domain}</span>
+                    <span className="material-symbols-outlined text-outline text-md" aria-hidden="true">
+                      description
+                    </span>
                   </div>
-                  <div className="p-lg pt-0">
-                    <button
-                      type="button"
-                      disabled={!card.url}
-                      onClick={() => handleConsult(card)}
-                      className="w-full bg-primary text-white py-sm font-label-bold text-xs uppercase tracking-widest hover:bg-primary-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
-                    >
-                      {card.url ? "Consulter" : "PDF indisponible"}
-                    </button>
-                  </div>
-                </article>
-              ))}
-
-              <div className="bg-secondary-container/10 border-2 border-dashed border-secondary/30 p-lg flex flex-col items-center justify-center text-center">
-                <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-md shadow-sm">
-                  <span className="material-symbols-outlined text-secondary" aria-hidden="true">
-                    cloud_download
-                  </span>
+                  <h4 id={`${cardIdPrefix}-${index}`} className="font-h3 text-body-lg text-primary mb-sm">
+                    {card.title}
+                  </h4>
+                  <p className="text-on-surface-variant font-body-md text-sm mb-xs line-clamp-3">{card.authority}</p>
+                  {card.enactedDate && (
+                    <p className="text-caption text-outline mb-lg">
+                      Adopté le{" "}
+                      <time dateTime={card.enactedDate}>
+                        {enactedDateFormat.format(new Date(card.enactedDate))}
+                      </time>
+                    </p>
+                  )}
                 </div>
-                <h4 className="font-h3 text-body-md text-on-secondary-container mb-xs">Bibliothèque Complète</h4>
-                <p className="text-caption text-on-secondary-container mb-lg">
-                  Téléchargez l'intégralité des textes du répertoire.
-                </p>
-                <button
-                  type="button"
-                  disabled
-                  aria-describedby="library-download-status"
-                  className="text-secondary font-label-bold text-xs uppercase tracking-widest flex items-center gap-2 opacity-60 cursor-not-allowed"
-                >
-                  Tout télécharger (PDF)
-                </button>
-                <p id="library-download-status" className="mt-xs text-caption text-on-secondary-container">
-                  Bientôt disponible
-                </p>
+                <div className="p-lg pt-0">
+                  <button
+                    type="button"
+                    disabled={!card.url}
+                    onClick={() => handleConsult(card)}
+                    className="w-full bg-primary text-white py-sm font-label-bold text-xs uppercase tracking-widest hover:bg-primary-container transition-colors disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:bg-primary"
+                  >
+                    {card.url ? "Consulter" : "PDF indisponible"}
+                  </button>
+                </div>
+              </article>
+            ))}
+
+            <div className="bg-secondary-container/10 border-2 border-dashed border-secondary/30 p-lg flex flex-col items-center justify-center text-center">
+              <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-md shadow-sm">
+                <span className="material-symbols-outlined text-secondary" aria-hidden="true">
+                  cloud_download
+                </span>
               </div>
-            </>
+              <h4 className="font-h3 text-body-md text-on-secondary-container mb-xs">Bibliothèque Complète</h4>
+              <p className="text-caption text-on-secondary-container mb-lg">
+                Téléchargez l'intégralité des textes du répertoire.
+              </p>
+              <button
+                type="button"
+                disabled
+                aria-describedby="library-download-status"
+                className="text-secondary font-label-bold text-xs uppercase tracking-widest flex items-center gap-2 opacity-60 cursor-not-allowed"
+              >
+                Tout télécharger (PDF)
+              </button>
+              <p id="library-download-status" className="mt-xs text-caption text-on-secondary-container">
+                Bientôt disponible
+              </p>
+            </div>
+          </>
         )}
       </div>
 
