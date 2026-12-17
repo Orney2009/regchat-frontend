@@ -40,7 +40,6 @@ const RegulationsContent = () => {
           title: r.title || "",
           description: r.description || "",
           doc_type: r.doc_type || "",
-          icon: r.icon || "description",
           url: r.url || null,
         }));
         if (!mounted) return;
@@ -156,7 +155,7 @@ const RegulationsContent = () => {
                     <div className="flex justify-between items-start mb-md">
                       <span className="text-[10px] font-label-bold text-secondary uppercase tracking-tighter">{card.category}</span>
                       <span className="material-symbols-outlined text-outline text-md" aria-hidden="true">
-                        {card.icon}
+                        description
                       </span>
                     </div>
                     <h4 className="font-h3 text-body-lg text-primary mb-sm">{card.title}</h4>
