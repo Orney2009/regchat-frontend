@@ -2,6 +2,7 @@
 export const ALL_PAGES = [
   "/",
   "/login",
+  "/connexion",
   "/signup",
   "/mot-de-passe-oublie",
   "/nouveau-mot-de-passe",
