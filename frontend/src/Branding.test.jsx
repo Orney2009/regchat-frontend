@@ -36,3 +36,12 @@ describe("Marque RegChat", () => {
     await verifierMarque(path);
   });
 });
+
+describe("Assistant du chat", () => {
+  it("signe ses messages RegChat", async () => {
+    installFakeServer();
+    await renderApp("/chat");
+
+    expect(await screen.findByText(/^RegChat •/)).toBeInTheDocument();
+  });
+});
