@@ -117,7 +117,14 @@ const RegulationsContent = () => {
 
   const handleFilter = (filter) => {
     setActiveFilter(filter);
-    setCurrentPage(1);
+    handlePageChange(1);
+  };
+
+  // Un message d'échec vise une carte précise : il ne doit pas survivre à son
+  // départ de l'écran.
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+    setConsultError("");
   };
 
   const handleConsult = async (card) => {
@@ -163,7 +170,7 @@ const RegulationsContent = () => {
 
   const handleQuery = (event) => {
     setQuery(event.target.value);
-    setCurrentPage(1);
+    handlePageChange(1);
   };
 
   return (
@@ -316,7 +323,7 @@ const RegulationsContent = () => {
         <Pagination 
           currentPage={currentPage} 
           totalPages={totalPages} 
-          onPageChange={setCurrentPage} 
+          onPageChange={handlePageChange} 
         />
       )}
 

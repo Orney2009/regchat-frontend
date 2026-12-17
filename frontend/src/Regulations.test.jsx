@@ -228,6 +228,22 @@ describe("Répertoire réglementaire", () => {
     expect(card(laws[0].title)).toBeInTheDocument();
   });
 
+  it("efface le message d'échec d'un PDF quand on change d'onglet", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.spyOn(window, "open").mockImplementation(() => null);
+    const laws = [regulation({ title: "Loi portant code foncier et domanial" })];
+    installFakeServer({ regulations: laws });
+    const user = await renderApp("/regulations");
+    await screen.findByRole("heading", { name: laws[0].title });
+    vi.setSystemTime(Date.now() + 56 * 60 * 1000);
+    await user.click(within(card(laws[0].title)).getByRole("button", { name: "Consulter" }));
+    await screen.findByText(/Autorisez les fenêtres pop-up/);
+
+    await user.click(screen.getByRole("button", { name: "Décrets" }));
+
+    expect(screen.queryByText(/Autorisez les fenêtres pop-up/)).not.toBeInTheDocument();
+  });
+
   it("explique qu'il faut autoriser les pop-up quand le navigateur bloque l'onglet d'un lien renouvelé", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.spyOn(window, "open").mockImplementation(() => null);
