@@ -132,6 +132,10 @@ const RegulationsContent = () => {
         setConsultError("Ce texte n'est plus disponible.");
       } else if (tab) {
         tab.location.href = freshUrl;
+      } else {
+        setConsultError(
+          "Votre navigateur a bloqué l'ouverture du PDF. Autorisez les fenêtres pop-up pour RegChat, puis réessayez.",
+        );
       }
     } catch {
       tab?.close();
