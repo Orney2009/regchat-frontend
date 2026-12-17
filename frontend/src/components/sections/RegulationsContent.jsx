@@ -56,6 +56,7 @@ const RegulationsContent = () => {
   const cardIdPrefix = useId();
   const [items, setItems] = useState([]);
   const loadedAtRef = useRef(0);
+  const isRefreshingRef = useRef(false);
   const [activeFilter, setActiveFilter] = useState("loi");
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
@@ -117,6 +118,8 @@ const RegulationsContent = () => {
     // Safari bloque un window.open lancé après un await : l'onglet est ouvert
     // pendant le clic, puis reçoit l'URL renouvelée. L'opener est coupé avant
     // de quitter about:blank, ce qui garde la protection de noopener.
+    if (isRefreshingRef.current) return;
+    isRefreshingRef.current = true;
     const tab = window.open("", "_blank");
     if (tab) tab.opener = null;
     try {
@@ -133,6 +136,8 @@ const RegulationsContent = () => {
     } catch {
       tab?.close();
       setConsultError("Le PDF n'a pas pu être ouvert. Réessayez dans un instant.");
+    } finally {
+      isRefreshingRef.current = false;
     }
   };
 

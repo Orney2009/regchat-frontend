@@ -221,6 +221,23 @@ describe("Répertoire réglementaire", () => {
     expect(card(laws[0].title)).toBeInTheDocument();
   });
 
+  it("n'ouvre qu'un onglet sur un double clic pendant le rechargement", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const tab = { opener: window, location: { href: "" }, close: vi.fn() };
+    const open = vi.spyOn(window, "open").mockImplementation(() => tab);
+    const laws = [regulation({ title: "Loi portant code foncier et domanial" })];
+    const { requests } = installFakeServer({ regulations: laws, latencyMs: 50 });
+    const user = await renderApp("/regulations");
+    await screen.findByRole("heading", { name: laws[0].title });
+
+    vi.setSystemTime(Date.now() + 56 * 60 * 1000);
+    await user.dblClick(within(card(laws[0].title)).getByRole("button", { name: "Consulter" }));
+
+    await vi.waitFor(() => expect(tab.location.href).not.toBe(""));
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(requests.filter((r) => r.path === "/api/v1/regulations/")).toHaveLength(2);
+  });
+
   it("ne recharge pas la liste pour un lien encore valable", async () => {
     vi.spyOn(window, "open").mockImplementation(() => null);
     const { requests } = installFakeServer({ regulations: REGULATIONS });
