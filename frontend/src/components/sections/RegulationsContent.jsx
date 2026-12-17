@@ -218,7 +218,7 @@ const RegulationsContent = () => {
       <div className="my-xl flex items-center">
         <div className="flex-1 h-px bg-outline-variant"></div>
         <div className="px-md flex items-center gap-md">
-          <span className="material-symbols-outlined text-secondary text-lg" data-icon="filter_vintage">
+          <span className="material-symbols-outlined text-secondary text-lg" aria-hidden="true">
             filter_vintage
           </span>
         </div>
@@ -227,7 +227,7 @@ const RegulationsContent = () => {
 
       <div className="opacity-80 mb-xl">
         <div className="flex gap-md">
-          <span className="material-symbols-outlined text-primary" data-icon="menu_book">
+          <span className="material-symbols-outlined text-primary" aria-hidden="true">
             menu_book
           </span>
           <div>
