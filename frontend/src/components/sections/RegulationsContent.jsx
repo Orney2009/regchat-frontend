@@ -17,7 +17,7 @@ const RegulationsContent = () => {
   const [activeFilter, setActiveFilter] = useState("loi");
   const [query, setQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [hasError, setHasError] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 5;
 
@@ -25,7 +25,7 @@ const RegulationsContent = () => {
     let mounted = true;
     async function load() {
       setIsLoading(true);
-      setError(null);
+      setHasError(false);
       try {
         const data = await getRegulations();
         const mapped = (data || []).map((r) => ({
@@ -39,9 +39,9 @@ const RegulationsContent = () => {
         }));
         if (!mounted) return;
         setItems(mapped);
-      } catch (err) {
+      } catch {
         if (!mounted) return;
-        setError(err?.message || String(err));
+        setHasError(true);
       } finally {
         if (mounted) setIsLoading(false);
       }
@@ -137,8 +137,10 @@ const RegulationsContent = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-lg">
         {isLoading ? (
           <div className="col-span-full text-center py-md">Chargement...</div>
-        ) : error ? (
-          <div className="col-span-full text-center text-negative py-md">Erreur: {error}</div>
+        ) : hasError ? (
+          <p role="alert" className="col-span-full text-center text-negative py-md">
+            Les textes réglementaires n'ont pas pu être chargés. Réessayez plus tard.
+          </p>
         ) : (() => {
           const startIndex = (currentPage - 1) * itemsPerPage;
           const paginatedItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
@@ -209,7 +211,7 @@ const RegulationsContent = () => {
       </div>
 
       {/* Pagination Controls */}
-      {!isLoading && !error && filteredItems.length > 0 && (
+      {!isLoading && !hasError && filteredItems.length > 0 && (
         <Pagination 
           currentPage={currentPage} 
           totalPages={Math.ceil(filteredItems.length / itemsPerPage)} 

@@ -102,6 +102,19 @@ describe("Répertoire réglementaire", () => {
     expect(screen.getByText("Aucun texte dans cette catégorie.")).toBeInTheDocument();
   });
 
+  it.each([
+    ["le serveur échoue", { failingRequests: ["GET /api/v1/regulations/"] }],
+    ["le réseau est coupé", { unreachable: true }],
+  ])("explique sans jargon que les textes n'ont pas pu être chargés quand %s", async (_, options) => {
+    installFakeServer(options);
+    await renderApp("/regulations");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Les textes réglementaires n'ont pas pu être chargés. Réessayez plus tard.",
+    );
+    expect(screen.queryByText(/API error|Failed to fetch/)).not.toBeInTheDocument();
+  });
+
   it("ouvre le PDF signé d'un texte dans un nouvel onglet", async () => {
     const open = vi.spyOn(window, "open").mockImplementation(() => null);
     const user = await openRegulations();
