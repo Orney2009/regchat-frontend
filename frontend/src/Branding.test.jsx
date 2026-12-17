@@ -14,8 +14,19 @@ const FAUSSES_MENTIONS =
 // que la réglementation est publiée.
 const MENTIONS_LEGITIMES = /journal officiel/gi;
 
+// textContent colle les textes de deux éléments voisins (« Urban » et « AI »
+// deviendraient « UrbanAI ») : on sépare chaque nœud texte par une espace.
+const texteDeLaPage = () => {
+  const parcours = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const morceaux = [];
+  while (parcours.nextNode()) {
+    morceaux.push(parcours.currentNode.textContent);
+  }
+  return morceaux.join(" ");
+};
+
 const textesAffiches = () => [
-  document.body.textContent,
+  texteDeLaPage(),
   ...Array.from(document.querySelectorAll("img[alt]"), (img) => img.alt),
   ...Array.from(document.querySelectorAll("[placeholder]"), (el) => el.placeholder),
 ];
