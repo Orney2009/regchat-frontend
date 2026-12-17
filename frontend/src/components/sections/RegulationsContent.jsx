@@ -9,7 +9,7 @@ const normalize = (text) =>
 const MAIN_DOC_TYPES = ["loi", "decret", "arrete"];
 
 // « Autres » prend tout type hors des trois principaux (circulaire, norme,
-// guide, autre…), pour qu'un type ajouté côté backend reste visible.
+// guide, autre…, ou type absent), pour qu'aucun texte renvoyé ne soit invisible.
 const TABS = [
   { key: "loi", label: "Lois", matches: (docType) => docType === "loi" },
   { key: "decret", label: "Décrets", matches: (docType) => docType === "decret" },
