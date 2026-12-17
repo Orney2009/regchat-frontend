@@ -1,0 +1,132 @@
+import { screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { installFakeServer } from "./test/fakeServer";
+import { renderApp } from "./test/renderApp";
+
+const regulation = (overrides) => ({
+  id: overrides.title,
+  doc_type: "loi",
+  domain: "Urbanisme",
+  description: "Assemblée nationale",
+  enacted_date: "2020-01-01",
+  url: "https://stockage.test/texte.pdf?token=signe",
+  ...overrides,
+});
+
+const REGULATIONS = [
+  regulation({ title: "Loi portant code foncier et domanial", domain: "Foncier" }),
+  regulation({ title: "Loi-cadre sur l'environnement", domain: "Environnement" }),
+  regulation({ title: "Loi relative à la décentralisation", url: null }),
+  regulation({ title: "Décret fixant les règles d'urbanisme", doc_type: "decret" }),
+];
+
+const openRegulations = async (regulations = REGULATIONS) => {
+  installFakeServer({ regulations });
+  const user = await renderApp("/regulations");
+  await screen.findByRole("heading", { name: REGULATIONS[0].title });
+  return user;
+};
+
+const cardTitles = () =>
+  screen
+    .queryAllByRole("article")
+    .map((article) => within(article).getByRole("heading").textContent);
+
+const card = (title) => screen.getByRole("heading", { name: title }).closest("article");
+
+describe("Répertoire réglementaire", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("ne montre plus les contenus de maquette sans données derrière", async () => {
+    await openRegulations();
+
+    for (const text of [
+      /Décret N° 2021-393/,
+      /Mise à jour majeure/i,
+      /Zonage Cotonou/,
+      /Loi 2013-01/,
+      /Permis de construire/,
+      /12 Mai 2024/,
+      /Dernière mise à jour/i,
+    ]) {
+      expect(screen.queryByText(text)).not.toBeInTheDocument();
+    }
+    expect(screen.queryByRole("button", { name: /Consulter le texte/i })).not.toBeInTheDocument();
+  });
+
+  it("filtre les textes de l'onglet actif à mesure de la saisie, sans tenir compte des accents", async () => {
+    const user = await openRegulations();
+
+    await user.type(screen.getByRole("searchbox", { name: "Recherche juridique" }), "decentralisation");
+
+    expect(cardTitles()).toEqual(["Loi relative à la décentralisation"]);
+  });
+
+  it("cherche aussi dans le domaine et l'autorité émettrice", async () => {
+    const user = await openRegulations();
+    const search = screen.getByRole("searchbox", { name: "Recherche juridique" });
+
+    await user.type(search, "foncier");
+    expect(cardTitles()).toEqual(["Loi portant code foncier et domanial"]);
+
+    await user.clear(search);
+    await user.type(search, "assemblée");
+    expect(cardTitles()).toHaveLength(3);
+  });
+
+  it("garde la recherche en changeant d'onglet", async () => {
+    const user = await openRegulations();
+
+    await user.type(screen.getByRole("searchbox", { name: "Recherche juridique" }), "urbanisme");
+    await user.click(screen.getByRole("button", { name: "Décrets" }));
+
+    expect(cardTitles()).toEqual(["Décret fixant les règles d'urbanisme"]);
+  });
+
+  it("indique qu'aucun texte ne correspond à la recherche", async () => {
+    const user = await openRegulations();
+
+    await user.type(screen.getByRole("searchbox", { name: "Recherche juridique" }), "zonage");
+
+    expect(cardTitles()).toEqual([]);
+    expect(screen.getByText("Aucun texte ne correspond à « zonage ».")).toBeInTheDocument();
+  });
+
+  it("indique qu'un onglet ne contient aucun texte", async () => {
+    const user = await openRegulations();
+
+    await user.click(screen.getByRole("button", { name: "Arrêtés" }));
+
+    expect(screen.getByText("Aucun texte dans cette catégorie.")).toBeInTheDocument();
+  });
+
+  it("ouvre le PDF signé d'un texte dans un nouvel onglet", async () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    const user = await openRegulations();
+
+    await user.click(
+      within(card("Loi portant code foncier et domanial")).getByRole("button", { name: "Consulter" }),
+    );
+
+    expect(open).toHaveBeenCalledWith("https://stockage.test/texte.pdf?token=signe", "_blank");
+  });
+
+  it("désactive « Consulter » quand le texte n'a pas de PDF", async () => {
+    await openRegulations();
+
+    const button = within(card("Loi relative à la décentralisation")).getByRole("button", {
+      name: /Consulter/,
+    });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAccessibleName("Consulter (PDF indisponible)");
+  });
+
+  it("annonce le téléchargement de la bibliothèque complète comme à venir", async () => {
+    await openRegulations();
+
+    expect(screen.getByRole("button", { name: /Tout télécharger/ })).toBeDisabled();
+    expect(screen.getByText(/Bientôt disponible/i)).toBeInTheDocument();
+  });
+});
