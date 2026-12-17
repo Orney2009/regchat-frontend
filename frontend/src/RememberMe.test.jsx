@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { buildSession, installFakeSupabase } from "./test/fakeSupabase";
-import { ALICE, chatInput, logIn, logInAsAlice, renderApp } from "./test/renderApp";
+import { ALICE, chatInput, findHomeLoginLink, logIn, logInAsAlice, renderApp } from "./test/renderApp";
 
 // Fermer le navigateur perd le sessionStorage de l'onglet, pas le localStorage.
 const closeBrowser = () => window.sessionStorage.clear();
@@ -64,7 +64,7 @@ describe("Se souvenir de moi", () => {
         name: "Se déconnecter",
       }),
     );
-    await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" });
+    await findHomeLoginLink();
 
     await logInAsAlice({ remember: false });
     closeBrowser();
@@ -123,7 +123,7 @@ describe("Se souvenir de moi, avec plusieurs onglets", () => {
         name: "Se déconnecter",
       }),
     );
-    await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" });
+    await findHomeLoginLink();
 
     leaveTab();
     await renderApp("/chat");
