@@ -156,9 +156,9 @@ describe("Répertoire réglementaire", () => {
     installFakeServer(options);
     await renderApp("/regulations");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Les textes réglementaires n'ont pas pu être chargés. Réessayez plus tard.",
-    );
+    expect(
+      await screen.findByText("Les textes réglementaires n'ont pas pu être chargés. Réessayez plus tard."),
+    ).toHaveAttribute("role", "alert");
     expect(screen.queryByText(/API error|Failed to fetch/)).not.toBeInTheDocument();
   });
 
@@ -223,7 +223,7 @@ describe("Répertoire réglementaire", () => {
     vi.setSystemTime(Date.now() + 56 * 60 * 1000);
     await user.click(within(card(laws[0].title)).getByRole("button", { name: "Consulter" }));
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    expect(await screen.findByText(message)).toHaveAttribute("role", "alert");
     expect(tab.close).toHaveBeenCalled();
     expect(card(laws[0].title)).toBeInTheDocument();
   });
