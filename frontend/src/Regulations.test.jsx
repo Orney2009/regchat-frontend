@@ -110,7 +110,11 @@ describe("Répertoire réglementaire", () => {
       within(card("Loi portant code foncier et domanial")).getByRole("button", { name: "Consulter" }),
     );
 
-    expect(open).toHaveBeenCalledWith("https://stockage.test/texte.pdf?token=signe", "_blank");
+    expect(open).toHaveBeenCalledWith(
+      "https://stockage.test/texte.pdf?token=signe",
+      "_blank",
+      "noopener,noreferrer",
+    );
   });
 
   it("désactive « Consulter » quand le texte n'a pas de PDF", async () => {
