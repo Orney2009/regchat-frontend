@@ -185,7 +185,7 @@ const RegulationsContent = () => {
                 </div>
                 <h4 className="font-h3 text-body-md text-on-secondary-container mb-xs">Bibliothèque Complète</h4>
                 <p className="text-caption text-on-secondary-container mb-lg">
-                  Téléchargez l'intégralité du répertoire juridique en format compressé.
+                  Téléchargez l'intégralité des textes du répertoire.
                 </p>
                 <button
                   type="button"
