@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
@@ -37,6 +37,14 @@ export const logIn = async (user, { email, password }) => {
 };
 
 export const chatInput = () => screen.findByPlaceholderText(/urban regulations/i);
+
+/**
+ * Attend le lien « Se connecter » de l'en-tête de l'accueil. Les pages de
+ * l'application ont aussi un en-tête (mobile) : on réessaie tant que l'accueil
+ * n'a pas remplacé la page de départ.
+ */
+export const findHomeLoginLink = () =>
+  waitFor(() => within(screen.getByRole("banner")).getByRole("link", { name: "Se connecter" }));
 
 /**
  * Connecte ALICE depuis /login et attend le chat. `remember` règle la case

@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { installFakeSupabase } from "./test/fakeSupabase";
-import { ALICE, chatInput, logInAsAlice, renderApp } from "./test/renderApp";
+import { ALICE, chatInput, findHomeLoginLink, logInAsAlice, renderApp } from "./test/renderApp";
 
 describe("Session ouverte", () => {
   it("renvoie vers le chat l'utilisateur déjà connecté qui revient sur /login", async () => {
@@ -54,7 +54,7 @@ describe("Déconnexion", () => {
     );
 
     expect(
-      await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" }),
+      await findHomeLoginLink(),
     ).toBeInTheDocument();
     expect(requests.some((r) => r.path === "/auth/v1/logout")).toBe(true);
 
@@ -73,7 +73,7 @@ describe("Double clic sur « Se déconnecter »", () => {
         name: "Se déconnecter",
       }),
     );
-    await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" });
+    await findHomeLoginLink();
 
     expect(requests.filter((r) => r.path === "/auth/v1/logout")).toHaveLength(1);
   });
@@ -91,7 +91,7 @@ describe("Déconnexion quand le serveur d'authentification est en panne", () => 
     );
 
     expect(
-      await within(await screen.findByRole("banner")).findByRole("link", { name: "Se connecter" }),
+      await findHomeLoginLink(),
     ).toBeInTheDocument();
     await renderApp("/login");
     expect(await screen.findByRole("heading", { name: "Connexion" })).toBeInTheDocument();
