@@ -7,6 +7,19 @@
 
 Backend (FastAPI, RAG, pgvector): [regchat-backend](https://github.com/Orney2009/regchat-backend)
 
+## Preview / Aperçu
+
+![Chat screen: a guest asks which documents are needed for a building permit in Cotonou, and the assistant lists the required written and graphic documents, citing articles of Beninese interministerial order 2024-0174](docs/screenshots/chat.jpg)
+
+*Chat: a real question answered with the cited legal articles. · Chat : une vraie question, avec les articles de loi cités dans la réponse.*
+
+| Home / Accueil | Regulations / Textes réglementaires |
+| :---: | :---: |
+| ![Landing page hero: headline about urban planning in Bénin simplified by AI, with sign-up and anonymous chat buttons](docs/screenshots/home.jpg) | ![Regulatory directory showing the orders tab with indexed texts such as interministerial orders on building permits](docs/screenshots/regulations.jpg) |
+| *Landing page and call to action. · Page d'accueil et appel à l'action.* | *Indexed regulatory texts, orders tab. · Textes réglementaires indexés, onglet Arrêtés.* |
+
+*Screens captured from a local instance. · Captures réalisées sur une instance locale.*
+
 ## Pages
 
 | Route | EN | FR |
