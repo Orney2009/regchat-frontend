@@ -14,7 +14,9 @@ export const hasSupabaseConfig = Boolean(
 
 export const CHAT_CONFIG = {
   country: import.meta.env.VITE_CHAT_COUNTRY || "BEN",
-  domain: import.meta.env.VITE_CHAT_DOMAIN || "urbanisme",
+  // Vide par défaut : un domaine restreint la recherche aux seuls documents
+  // classés dans ce domaine, et le chat doit couvrir toute la réglementation.
+  domain: import.meta.env.VITE_CHAT_DOMAIN?.trim() || null,
   threshold: parseFloat(import.meta.env.VITE_CHAT_THRESHOLD || "0.70"),
   top_k: parseInt(import.meta.env.VITE_CHAT_TOP_K || "4", 10),
 };

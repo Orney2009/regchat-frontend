@@ -1,20 +1,22 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import HomeTopNav from "../components/sections/home/HomeTopNav";
+import { LEGAL_NOTICE } from "../config/legalNotice";
+import { MIN_PASSWORD_LENGTH } from "../config/authRules";
 
 const signupBenefits = [
   {
     icon: "verified",
-    text: "Accès sécurisé aux services gouvernementaux",
+    text: "Réponses sourcées sur les lois, décrets et arrêtés de la construction au Bénin.",
   },
   {
-    icon: "notifications_active",
-    text: "Notifications sur l'évolution de vos dossiers",
+    icon: "history",
+    text: "Historique de vos conversations conservé dans votre compte.",
   },
   {
-    icon: "account_balance",
-    text: "Conformité totale avec le code de l'urbanisme",
+    icon: "gavel",
+    text: "Chaque réponse cite les articles et textes de référence.",
   },
 ];
 
@@ -29,8 +31,6 @@ const countries = [
   ["CA", "Canada"],
   ["Other", "Autre pays..."],
 ];
-
-const footerLinks = ["Mentions Légales", "Confidentialité", "Contact"];
 
 const SignupPage = () => {
   const { signUp, isSupabaseEnabled } = useAuth();
@@ -76,12 +76,14 @@ const SignupPage = () => {
     }
 
     if (!form.acceptedTerms) {
-      setErrorMessage("Veuillez accepter les conditions d'utilisation.");
+      setErrorMessage("Veuillez accepter l'utilisation de vos données pour créer votre compte.");
       return;
     }
 
-    if (form.password.length < 8) {
-      setErrorMessage("Le mot de passe doit contenir au moins 8 caractères.");
+    if (form.password.length < MIN_PASSWORD_LENGTH) {
+      setErrorMessage(
+        `Le mot de passe doit contenir au moins ${MIN_PASSWORD_LENGTH} caractères.`,
+      );
       return;
     }
 
@@ -128,9 +130,9 @@ const SignupPage = () => {
             <div className="bg-surface-container-low border border-outline-variant p-xl rounded-xl relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1 h-full bg-secondary" />
 
-              <h1 className="font-h1 text-h1 text-primary mb-md">Créez votre compte citoyen</h1>
+              <h1 className="font-h1 text-h1 text-primary mb-md">Créez votre compte RegChat</h1>
               <p className="font-body-lg text-body-lg text-on-surface-variant mb-xl">
-                Rejoignez la plateforme officielle de gestion urbaine du Bénin. Accédez aux permis de construire, consultez le cadastre et suivez vos demandes en temps réel.
+                Créez un compte pour interroger la réglementation de l'urbanisme et de la construction au Bénin et retrouver vos conversations.
               </p>
 
               <div className="space-y-md">
@@ -147,7 +149,7 @@ const SignupPage = () => {
 
             <div className="hidden lg:block rounded-xl overflow-hidden h-64 shadow-sm border border-outline-variant">
               <img
-                alt="Modern Benin Urban Landscape"
+                alt="Quartier urbain au Bénin"
                 className="w-full h-full object-cover"
                 src="https://lh3.googleusercontent.com/aida/ADBb0ugRt_VBerkKas79y8P4R00jAYpyO9OvPe23Xx9Vk0M9I_zrh2UfFfXMwLVNaVDXwkPEqSmjctkudxQ4XnRLCtoiUjhNN4Ev_tvZZVEdpH0hNTUgbW89YD0wJmV252S--tpx_ByVXIwMjUlrhLh93JKbcvCB0AZyjU9P44hCi9r6gMa4sVgShBw_9nIFDHGq_FZXJxZJaRjC59uhnYBIAgmRSbP9MPFEQGS05XDeyBUA_xFpa4TxV9v7FiM"
               />
@@ -250,13 +252,14 @@ const SignupPage = () => {
               <div className="flex items-start gap-md pt-sm">
                 <input
                   checked={form.acceptedTerms}
+                  id="acceptedTerms"
                   className="mt-1 rounded border-outline-variant accent-primary focus:ring-primary"
                   onChange={updateField("acceptedTerms")}
                   type="checkbox"
                 />
-                <p className="font-caption text-caption text-on-surface-variant">
-                  J'accepte les <a className="text-secondary underline" href="#">conditions générales d'utilisation</a> et la politique de protection des données personnelles du Ministère du Cadre de Vie.
-                </p>
+                <label className="font-caption text-caption text-on-surface-variant" htmlFor="acceptedTerms">
+                  J'accepte que mes données soient utilisées pour gérer mon compte RegChat.
+                </label>
               </div>
 
               <button
@@ -274,7 +277,7 @@ const SignupPage = () => {
               </div>
 
               <p className="text-center font-body-md text-on-surface-variant">
-                Vous avez déjà un compte ? <Link className="text-primary font-bold hover:underline" to="/chat">Se connecter</Link>
+                Vous avez déjà un compte ? <Link className="text-primary font-bold hover:underline" to="/login">Se connecter</Link>
               </p>
             </form>
           </div>
@@ -284,20 +287,8 @@ const SignupPage = () => {
       <footer className="bg-surface-container-highest dark:bg-surface-dim border-t border-outline-variant dark:border-outline mt-xl">
         <div className="flex flex-col md:flex-row justify-between items-center px-xl py-lg w-full max-w-[1200px] mx-auto gap-md">
           <div className="flex flex-col gap-xs items-center md:items-start">
-            <span className="font-label-bold text-label-bold text-primary">GOUVERNEMENT DU BÉNIN</span>
-            <p className="font-caption text-caption text-on-surface-variant">© 2024 Gouvernement de la République du Bénin - Urbanisme &amp; Habitat</p>
-          </div>
-
-          <div className="flex gap-lg">
-            {footerLinks.map((label) => (
-              <a
-                key={label}
-                className="font-caption text-caption text-on-surface-variant dark:text-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-opacity opacity-80 hover:opacity-100"
-                href="#"
-              >
-                {label}
-              </a>
-            ))}
+            <span className="font-label-bold text-label-bold text-primary">RegChat</span>
+            <p className="font-caption text-caption text-on-surface-variant">{LEGAL_NOTICE}</p>
           </div>
         </div>
       </footer>

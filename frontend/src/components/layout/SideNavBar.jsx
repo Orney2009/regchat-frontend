@@ -1,16 +1,17 @@
 import Button from "../ui/Button";
 import logo from "../../assets/logo.png";
-import { useNavigate } from "react-router-dom";
-import { useChat } from "../../context/ChatContext";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/useAuth";
+import { useChat } from "../../context/useChat";
+import { useLogout } from "../../hooks/useLogout";
 
 const NavItem = ({ icon, label, active = false, onClick = () => {} }) => {
-  
-
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
       className={`
-        flex items-center gap-3 px-4 py-3 rounded-sm
+        flex w-full items-center gap-3 px-4 py-3 rounded-sm text-left uppercase
         transition-all duration-200 cursor-pointer
         ${
           active
@@ -23,17 +24,27 @@ const NavItem = ({ icon, label, active = false, onClick = () => {} }) => {
         {icon}
       </span>
       <span>{label}</span>
-    </div>
+    </button>
   );
 };
 
-const SideNavBar = ({ activeLabel = null }) => {
+export const SIDE_NAV_CLASSES =
+  "bg-stone-50 dark:bg-stone-900 text-primary dark:text-emerald-400 font-sans text-xs uppercase font-semibold tracking-widest flex-col py-6";
+
+/**
+ * Contenu de la navigation, partagé entre la barre latérale du bureau et le
+ * panneau mobile. `onNavigate` est appelé après chaque action qui change de vue.
+ */
+export const SideNavContent = ({ activeLabel = null, onNavigate = () => {} }) => {
   const navigate = useNavigate();
   const { resetConversation } = useChat();
+  const { isAuthenticated, user } = useAuth();
+  const logout = useLogout();
 
   const handleNewConsultation = () => {
     resetConversation();
     navigate("/chat");
+    onNavigate();
   };
 
   const navItems = [
@@ -49,12 +60,11 @@ const SideNavBar = ({ activeLabel = null }) => {
   ];
 
   return (
-    <aside className="bg-stone-50 dark:bg-stone-900 text-primary dark:text-emerald-400 font-sans text-xs uppercase font-semibold tracking-widest hidden md:flex flex-col h-screen w-70 border-r border-stone-200 dark:border-stone-800 py-6">
-      {/* Header */}
-      <div className="px-6 mb-10 cursor-pointer" onClick={() => navigate("/")}>
+    <>
+      <Link className="block px-6 mb-10" onClick={onNavigate} to="/">
         <div className="flex items-center gap-3 mb-2">
           <img
-            alt="Government Seal"
+            alt=""
             className="w-8 h-8 rounded-sm object-cover"
             src={logo}
           />
@@ -62,8 +72,7 @@ const SideNavBar = ({ activeLabel = null }) => {
             RegChat
           </h1>
         </div>
-
-      </div>
+      </Link>
 
       {/* Navigation Items */}
       <nav className="flex-1 px-4 space-y-1">
@@ -75,6 +84,7 @@ const SideNavBar = ({ activeLabel = null }) => {
               if (item.path) {
                 resetConversation();
                 navigate(item.path);
+                onNavigate();
               }
             }}
           />
@@ -105,9 +115,42 @@ const SideNavBar = ({ activeLabel = null }) => {
             </div>
           ))}
         </div>
+
+        <div className="pt-6 border-t border-stone-200 dark:border-stone-800 px-4 space-y-3 normal-case tracking-normal">
+          {isAuthenticated ? (
+            <>
+              <p className="text-stone-600 dark:text-stone-400 truncate" title={user.email}>
+                {user.email}
+              </p>
+              <button
+                className="flex items-center gap-2 text-primary hover:underline"
+                onClick={logout}
+                type="button"
+              >
+                <span aria-hidden="true" className="material-symbols-outlined" data-icon="logout">
+                  logout
+                </span>
+                Se déconnecter
+              </button>
+            </>
+          ) : (
+            <Link className="flex items-center gap-2 text-primary hover:underline" to="/login">
+              <span aria-hidden="true" className="material-symbols-outlined" data-icon="login">
+                login
+              </span>
+              Se connecter
+            </Link>
+          )}
+        </div>
       </div>
-    </aside>
+    </>
   );
 };
+
+const SideNavBar = ({ activeLabel = null }) => (
+  <aside className={`${SIDE_NAV_CLASSES} hidden md:flex h-screen w-70 border-r border-stone-200 dark:border-stone-800`}>
+    <SideNavContent activeLabel={activeLabel} />
+  </aside>
+);
 
 export default SideNavBar;

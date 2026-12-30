@@ -1,15 +1,13 @@
+import MobileNav from "./MobileNav";
 import SideNavBar from "./SideNavBar";
 
 const PageLayout = ({ children }) => {
   return (
-    <div className="w-full bg-background text-on-background font-body-md min-h-screen flex light dark:bg-stone-900 dark:text-stone-100">
-      {/* Sidebar Navigation */}
+    <div className="w-full bg-background text-on-background font-body-md h-screen flex flex-col md:flex-row light dark:bg-stone-900 dark:text-stone-100">
+      <MobileNav />
       <SideNavBar />
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex flex-col h-screen overflow-hidden w-full">
-
-        {/* Page Content */}
+      <main className="flex-1 flex flex-col min-h-0 overflow-hidden w-full">
         {children}
       </main>
     </div>
